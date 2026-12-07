@@ -1,0 +1,21 @@
+name: Request a pilot check
+description: Suggest one release check for a game you own or maintain.
+title: "[Pilot] "
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public. Describe one observable action and its expected result. Keep private links, files, contact details and credentials out of this form."
+  - type: textarea
+    id: check
+    attributes:
+      label: What should a player be able to do?
+      placeholder: Finish the tutorial on a phone, restart it, and see the first level again.
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Project
+      options:
+        - label: I own or maintain the project and would like to discuss this pilot.
+          required: true
