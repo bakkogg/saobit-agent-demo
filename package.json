@@ -1,0 +1,1 @@
+{"name":"saobit-agent-demo","version":"1.0.0","private":true,"type":"module","scripts":{"check":"node check-game.mjs"},"devDependencies":{"playwright-core":"1.56.1"}}

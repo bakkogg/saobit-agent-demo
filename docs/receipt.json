@@ -1,0 +1,14 @@
+{
+  "service": "MOBILE_GAME_CHECK_V1",
+  "game": "Moon Relay",
+  "artifact": "game.html",
+  "sha256": "c3b8095dd095feafdcaf364705d8d90425fd67f7d093f040df35721f7ca3b2b0",
+  "checkedAt": "2026-12-07T15:04:13.026Z",
+  "browser": "158.0.4370.61",
+  "viewport": "390x844",
+  "input": "emulated touch",
+  "completedRound": true,
+  "restartVerified": true,
+  "nextMoveVerified": true,
+  "decision": "READY_FOR_OWNER_REVIEW"
+}
