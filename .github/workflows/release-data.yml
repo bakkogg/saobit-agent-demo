@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - run: python3 package-skill.py --check
+      - run: node --test portable-skill.test.mjs
       - name: Exercise current code
         run: node --test check-data.test.mjs check-action.test.mjs check-correction.test.mjs
       - name: Prepare separate approved and candidate files

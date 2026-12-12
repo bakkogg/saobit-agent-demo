@@ -65,3 +65,9 @@ For a single job that handles checkout, comparison and a job summary, use the [r
 ### Share a public run
 
 Maintainers can optionally [share a public translation run](https://github.com/bakkogg/saobit-agent-demo/issues/new?template=translation-run.yml). Paste one public run link, or two from the same repository. Submit only links you intend to make public. SAOBIT reads public GitHub metadata for the pinned reusable workflow. A daily [review summary](https://github.com/bakkogg/saobit-agent-demo/actions/workflows/public-reports.yml) covers the latest 100 issue and pull request entries and up to eight distinct submitted runs. Repeated attempts on one pull request count once. A report describes observed workflow use. Maintainer identity and private installations are outside its scope.
+
+## Give your agent the release checker
+
+[Download the portable skill](https://bakkogg.github.io/saobit-agent-demo/saobit-release-check.zip) and extract the folder into the skills directory supported by your agent. The [service catalog](https://bakkogg.github.io/saobit-agent-demo/services.json) publishes the archive SHA-256. The same folder is available under skills/saobit-release-check in this repository. The bundled Node.js 22+ checker compares local files and returns a JSON receipt. It needs no account or package installation.
+
+Example request: “Use saobit-release-check to compare locales/en.json with locales/fr.json and tell me whether the translation structure is ready for release.”
