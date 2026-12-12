@@ -51,3 +51,11 @@ Each finding includes referencePointer and candidatePointer relative to the resp
 In the browser select **Translation keys and placeholders**, then **Two JSON files on this device**. Select your source locale and proposed translation and press **Compare**. Flat keys retain their original spelling. A nested message is identified by its JSON Pointer, so a literal dotted key and a nested path remain distinct. Each dictionary can contain up to 2,000 entries including groups, with up to 32 path segments. Empty groups contain no messages. Strings are supported leaves.
 
 A SAOBIT-operated compatibility check used the [public React example at commit 13de860](https://github.com/i18next/react-i18next/tree/13de8605b0ba9b0dbbe05054701a41f9184ef213/example/react/public/locales). All three English and German message paths matched. Deleting description.part2 in a local German copy produced one missing-message finding. Restoring it passed. This checks message structure and supported interpolation.
+
+### Check changed translations on every pull request
+
+Save the [changed-translations workflow](https://bakkogg.github.io/saobit-agent-demo/checks/changed-locales.yml) under .github/workflows/ in the caller repository. Set the directory, source locale and comma-separated target locales. The default layout is locales/en.json. Set filename to translation.json for layouts such as locales/en/translation.json. Configure one step per namespace. List every target language that should be covered, up to 24 per step.
+
+The action compares the base commit with the proposed merge commit using the committed file contents. A changed target triggers that language. A changed source triggers all configured targets. A removed target produces REVIEW. Unrelated changes in a correctly configured project return NO_CHANGES. Missing configuration files, unavailable revisions and invalid data fail the check. The job summary lists affected files and counts. The receipt output gives the same-job path to detailed findings. Receipts include commit IDs and blob IDs for checked files.
+
+This check measures translation structure against the proposed source. Use the approved-reference workflow when your release requires evidence that the source matches an independently approved digest.

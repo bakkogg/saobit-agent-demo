@@ -1,0 +1,53 @@
+name: Verify changed translations
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: node --test check-pr-locales.test.mjs
+      - name: Prepare two local revisions
+        id: revisions
+        run: |
+          git config user.name Fixture
+          git config user.email fixture@example.invalid
+          mkdir locale-fixture
+          echo '{"greeting":"Hi {{name}}"}' > locale-fixture/en.json
+          echo '{"greeting":"Hallo {{name}}"}' > locale-fixture/de.json
+          echo '{"greeting":"Salut {{name}}"}' > locale-fixture/fr.json
+          git add locale-fixture
+          git commit -qm "Fictional reference"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo '{"greeting":"Hallo"}' > locale-fixture/de.json
+          git add locale-fixture/de.json
+          git commit -qm "Fictional translation edit"
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: check
+        continue-on-error: true
+        uses: bakkogg/saobit-agent-demo/changed-locales@e57f8165655e8fc1f794715e476207b10e6fc82e
+        with:
+          base: ${{ steps.revisions.outputs.base }}
+          head: ${{ steps.revisions.outputs.head }}
+          directory: locale-fixture
+          source: en
+          targets: de,fr
+      - name: Verify the selected file and finding
+        env:
+          OUTCOME: ${{ steps.check.outcome }}
+          RECEIPT: ${{ steps.check.outputs.receipt }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          assert.equal(process.env.OUTCOME,'failure');
+          const r = JSON.parse(readFileSync(process.env.RECEIPT));
+          assert.equal(r.status,'REVIEW');
+          assert.equal(r.results.length,1);
+          assert.equal(r.results[0].path,'locale-fixture/de.json');
+          assert.equal(r.results[0].findings[0].issue,'PLACEHOLDER_MISMATCH');
+          JS
