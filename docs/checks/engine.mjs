@@ -59,9 +59,20 @@ export async function check(service, raw) {
     requireInput(ref.size > 0, 'Reference is empty.');
     const findings = [];
     let count = 0;
+    // Catalog arrays may be independently reordered. Index each side by its own SKU.
+    const index = rows => new Map(rows.map((row, position) => [row.sku, position]));
+    const refIndex = service === 'catalog-diff' ? index(data.reference) : null;
+    const nextIndex = service === 'catalog-diff' ? index(data.candidate) : null;
+    function pointer(key, field, positions) {
+      const segment = positions ? positions.get(key) : key.replaceAll('~','~0').replaceAll('/','~1');
+      return '/' + segment + (field ? '/' + field : '');
+    }
     function flag(key, issue, detail = {}) {
       count++;
-      if (findings.length < 100) findings.push({key, issue, ...detail});
+      if (findings.length >= 100) return;
+      findings.push({key, issue, ...detail,
+        referencePointer: ref.has(key) ? pointer(key,detail.field,refIndex) : null,
+        candidatePointer: next.has(key) ? pointer(key,detail.field,nextIndex) : null});
     }
     for (const key of [...new Set([...ref.keys(), ...next.keys()])].sort()) {
       if (!next.has(key)) { flag(key,'MISSING'); continue; }

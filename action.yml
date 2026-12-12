@@ -6,7 +6,16 @@ inputs:
     required: true
   input:
     description: Workspace-relative JSON file containing reference and candidate
-    required: true
+    required: false
+  reference:
+    description: Workspace-relative approved JSON file (alternative to input)
+    required: false
+  candidate:
+    description: Workspace-relative release JSON file to check against reference
+    required: false
+  reference_sha256:
+    description: Approved SHA-256 of exact reference file bytes
+    required: false
 outputs:
   status:
     description: PASS, REVIEW or INVALID_INPUT
