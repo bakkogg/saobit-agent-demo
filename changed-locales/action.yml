@@ -1,0 +1,29 @@
+name: SAOBIT changed translations
+description: Check configured locale files affected by a proposed Git revision.
+inputs:
+  base:
+    required: true
+    description: Full base commit SHA
+  head:
+    required: true
+    description: Full proposed or merge commit SHA
+  directory:
+    required: true
+    description: Repository-relative directory containing locale JSON files
+  source:
+    required: true
+    description: Source locale identifier, such as en
+  targets:
+    required: true
+    description: Comma-separated target locale identifiers, such as de,fr
+  filename:
+    required: false
+    description: Optional namespace filename inside each locale directory, such as translation.json
+outputs:
+  status:
+    description: PASS, REVIEW, INVALID_INPUT or NO_CHANGES
+  receipt:
+    description: Local JSON receipt path on the runner
+runs:
+  using: node24
+  main: run.mjs
