@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/bakkogg/saobit-agent-demo",
-  "releaseDataIntegration": {"services":["catalog-diff","locale-parity"],"workflow":"checks/release-check.yml","uses":"bakkogg/saobit-agent-demo@e94b97453e1f8a1d43192a23141fc4652db21757","inputs":["service","input"],"outputs":["status","receipt"]},
+  "releaseDataIntegration": {"services":["catalog-diff","locale-parity"],"workflow":"checks/release-check.yml","uses":"bakkogg/saobit-agent-demo@e5a28e2c4ac7a396ca2fbbfe4a01c68f2da49082","inputs":["service","input"],"alternativeInputs":["service","reference","candidate","reference_sha256"],"approvedReferenceWorkflow":"checks/approved-reference.yml","outputs":["status","receipt"]},
   "services": [
     {"id":"catalog-diff","goal":"Compare approved and proposed SKU prices, currency and stock state","try":"checks/","example":"checks/catalog-example.json","command":"node check-data.mjs catalog-diff","input":"JSON on stdin","exitCodes":{"0":"PASS","1":"REVIEW","2":"INVALID_INPUT"}},
     {"id":"locale-parity","goal":"Check flat translation keys, blank values and named interpolation placeholders","try":"checks/?service=locale-parity","example":"checks/locale-example.json","command":"node check-data.mjs locale-parity","input":"JSON on stdin","exitCodes":{"0":"PASS","1":"REVIEW","2":"INVALID_INPUT"}},

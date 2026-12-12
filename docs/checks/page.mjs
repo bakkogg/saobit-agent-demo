@@ -41,8 +41,20 @@ byId('run').onclick = async () => {
     : 'Passed · No differences in the checked fields');
   for (const finding of receipt.findings || []) {
     const item = document.createElement('li');
-    item.textContent = [finding.key, finding.field || '', finding.issue.toLowerCase().replaceAll('_',' '),
-      finding.expected === undefined ? '' : JSON.stringify(finding.expected) + ' → ' + JSON.stringify(finding.actual)].filter(Boolean).join(' · ');
+    let message;
+    switch (finding.issue) {
+      case 'CHANGED': message = finding.field + ' is ' + finding.actual + '. Approved value: ' + finding.expected + '.'; break;
+      case 'MISSING': message = 'Missing from the proposed release.'; break;
+      case 'ADDED': message = 'New in the proposed release.'; break;
+      case 'EMPTY_TRANSLATION': message = 'Translation is blank.'; break;
+      case 'PLACEHOLDER_MISMATCH': {
+        const names = list => list.map(name => '{{' + name + '}}').join(', ') || 'none';
+        message = 'Expected placeholders: ' + names(finding.expected) + '. Found: ' + names(finding.actual) + '.';
+        break;
+      }
+      default: message = finding.issue;
+    }
+    item.textContent = finding.key + ' · ' + message;
     byId('details').append(item);
   }
   download.href = URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}));

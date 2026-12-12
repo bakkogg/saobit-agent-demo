@@ -18,37 +18,34 @@ jobs:
         with:
           persist-credentials: false
       - name: Exercise current code
-        run: node --test check-data.test.mjs check-action.test.mjs
-      - name: Prepare fictional release
-        run: cp docs/checks/${{ matrix.example }}-example.json release.json
+        run: node --test check-data.test.mjs check-action.test.mjs check-correction.test.mjs
+      - name: Prepare separate approved and candidate files
+        id: prepare
+        run: echo "sha=$(node verify-correction.mjs prepare ${{ matrix.service }})" >> "$GITHUB_OUTPUT"
       - name: Detect the difference
         id: first
         continue-on-error: true
-        uses: bakkogg/saobit-agent-demo@e94b97453e1f8a1d43192a23141fc4652db21757
+        uses: bakkogg/saobit-agent-demo@e5a28e2c4ac7a396ca2fbbfe4a01c68f2da49082
         with:
           service: ${{ matrix.service }}
-          input: release.json
-      - name: Correct the proposed release
+          reference: approved.json
+          candidate: proposed.json
+          reference_sha256: ${{ steps.prepare.outputs.sha }}
+      - name: Correct only the fixture findings
         if: steps.first.outcome == 'failure' && steps.first.outputs.status == 'REVIEW'
-        run: node -e "const fs=require('node:fs'), data=JSON.parse(fs.readFileSync('release.json')); data.candidate=data.reference; fs.writeFileSync('release.json',JSON.stringify(data))"
-      - name: Verify the correction
+        env:
+          ORIGINAL: ${{ steps.first.outputs.receipt }}
+        run: node verify-correction.mjs correct ${{ matrix.service }}
+      - name: Verify the proposed release
         id: fixed
-        uses: bakkogg/saobit-agent-demo@e94b97453e1f8a1d43192a23141fc4652db21757
+        uses: bakkogg/saobit-agent-demo@e5a28e2c4ac7a396ca2fbbfe4a01c68f2da49082
         with:
           service: ${{ matrix.service }}
-          input: release.json
-      - name: Verify both saved receipts
+          reference: approved.json
+          candidate: proposed.json
+          reference_sha256: ${{ steps.prepare.outputs.sha }}
+      - name: Verify original receipt, corrected values and preserved content
         env:
           ORIGINAL: ${{ steps.first.outputs.receipt }}
           FIXED: ${{ steps.fixed.outputs.receipt }}
-        run: |
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
-          import {readFileSync} from 'node:fs';
-          const read = key => JSON.parse(readFileSync(process.env[key]));
-          const first = read('ORIGINAL'), fixed = read('FIXED');
-          assert.equal(first.status,'REVIEW');
-          assert.ok(first.findingCount > 0);
-          assert.equal(fixed.status,'PASS');
-          assert.notEqual(first.inputSha256,fixed.inputSha256);
-          JS
+        run: node verify-correction.mjs verify ${{ matrix.service }}

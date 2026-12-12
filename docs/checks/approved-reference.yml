@@ -1,0 +1,19 @@
+name: Check release data
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: bakkogg/saobit-agent-demo@e5a28e2c4ac7a396ca2fbbfe4a01c68f2da49082
+        id: release
+        with:
+          service: catalog-diff
+          reference: release/approved-catalog.json
+          candidate: release/proposed-catalog.json
+          reference_sha256: ${{ vars.SAOBIT_REFERENCE_SHA256 }}

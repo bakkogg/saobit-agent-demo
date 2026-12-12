@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: bakkogg/saobit-agent-demo@e94b97453e1f8a1d43192a23141fc4652db21757
+      - uses: bakkogg/saobit-agent-demo@e5a28e2c4ac7a396ca2fbbfe4a01c68f2da49082
         id: release
         with:
           service: catalog-diff
