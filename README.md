@@ -33,3 +33,9 @@ In PowerShell use a pipeline, for example:
 Supply a JSON object with reference and candidate. The catalog check expects arrays keyed by unique SKU. Use decimal strings for prices, uppercase three-letter currency codes and in_stock, out_of_stock or preorder for availability. The translation check expects flat dictionaries with unique keys and checks simple named placeholders such as {{name}}. Translation wording and linguistic quality require separate review.
 
 Both examples intentionally produce REVIEW. Exit codes are 0 for PASS, 1 for REVIEW and 2 for INVALID_INPUT. Each valid receipt identifies the input text by SHA-256, gives the full finding count and includes up to 100 findings. The input limit is 512 KiB and each side can contain up to 2,000 entries.
+
+## Check every release in GitHub Actions
+
+Save the [pinned workflow](https://bakkogg.github.io/saobit-agent-demo/checks/release-check.yml) as `.github/workflows/release-check.yml` in the caller repository. Set the service and input path to the release file that your build prepares. The JSON format matches the browser and CLI. Keep the approved reference under your normal review controls.
+
+The check runs on the caller’s runner with read-only repository access. REVIEW and INVALID_INPUT fail the step. The next job can depend on a passing check. The status and absolute receipt path are step outputs. A subsequent same-job step can use `if: always()` to inspect the receipt after a failure. Each invocation writes a fresh receipt under the runner temp directory. Save it according to your project's retention policy if you need it after the job ends. The action logs the status and difference count. Detailed findings stay in that file.
