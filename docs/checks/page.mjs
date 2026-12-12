@@ -1,9 +1,9 @@
-import {check} from './engine.mjs';
+import {check,limit} from './engine.mjs';
 const byId = id => document.getElementById(id);
 const service = byId('service'), input = byId('input'), download = byId('download');
 const info = {
   'catalog-diff':['catalog-example.json','Supply two arrays of products with sku, price, currency and availability.'],
-  'locale-parity':['locale-example.json','Supply two flat dictionaries of translated strings. This checks keys, blank values and {{name}} placeholders.']
+  'locale-parity':['locale-example.json','Supply two flat or nested dictionaries of translated strings. This checks keys, blank values and {{name}} placeholders.']
 };
 const selected = new URLSearchParams(location.search).get('service');
 if (Object.hasOwn(info,selected)) service.value = selected;
@@ -19,6 +19,27 @@ function clearResult() {
 }
 clearResult();
 service.onchange = input.oninput = clearResult;
+const source = byId('source');
+source.onchange = () => {
+  clearResult();
+  byId('file-inputs').hidden = source.value !== 'files';
+  byId('paste-input').hidden = source.value !== 'paste';
+};
+byId('reference-file').onchange = byId('candidate-file').onchange = clearResult;
+async function fileInput() {
+  const ref = byId('reference-file').files[0], next = byId('candidate-file').files[0];
+  if (!ref || !next) throw Error('Choose both the approved reference and the proposed release.');
+  if (ref.size + next.size > limit) throw Error('The two files must fit within 512 KiB together.');
+  async function parse(file) {
+    try {
+      return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+    } catch {
+      throw Error(file.name + ' must contain valid UTF-8 JSON.');
+    }
+  }
+  const [reference,candidate] = await Promise.all([parse(ref),parse(next)]);
+  return JSON.stringify({reference,candidate});
+}
 byId('example').onclick = async () => {
   clearResult();
   const current = revision;
@@ -34,7 +55,15 @@ byId('example').onclick = async () => {
 byId('run').onclick = async () => {
   clearResult();
   const current = revision;
-  const receipt = await check(service.value,input.value);
+  const selectedService = service.value;
+  let raw;
+  try {
+    raw = source.value === 'files' ? await fileInput() : input.value;
+  } catch (error) {
+    if (current === revision) byId('result').textContent = error.message;
+    return;
+  }
+  const receipt = await check(selectedService,raw);
   if (current !== revision) return;
   byId('result').textContent = receipt.error || (receipt.findingCount
     ? receipt.findingCount + ' differences to review' + (receipt.truncated ? ' (showing the first 100)' : '')

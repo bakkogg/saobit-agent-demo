@@ -47,3 +47,23 @@ test('CLI distinguishes pass and invalid inputs',() => {
     assert.equal(JSON.parse(run.stdout).status,expected === 0 ? 'PASS':'INVALID_INPUT');
   }
 });
+
+test('nested message paths remain distinct from literal punctuation',async () => {
+  const ref = {'a.b':'top','a/b':'slash',a:{b:'Hi {{name}}','~/':'nested'},section:'old'};
+  const next = {'a.b':'haut','a/b':'barre',a:{b:'Bonjour'},section:{title:'new'}};
+  const r = await compare('locale-parity',ref,next);
+  assert.equal(r.referenceCount,5);
+  assert.deepEqual(r.findings.map(f=>[f.issue,f.referencePointer,f.candidatePointer]),[
+    ['PLACEHOLDER_MISMATCH','/a/b','/a/b'],['MISSING','/a/~0~1',null],
+    ['MISSING','/section',null],['ADDED',null,'/section/title']]);
+  next.a.b = 'Bonjour {{name}}'; next.a['~/'] = 'imbriqué'; next.section = 'ancien';
+  assert.equal((await compare('locale-parity',ref,next)).status,'PASS');
+});
+test('nested dictionaries enforce total size and depth and reject non-string leaves',async () => {
+  const deep = n => Array.from({length:n}).reduce(item=>({group:item}),'ok');
+  assert.equal((await compare('locale-parity',deep(32),deep(32))).status,'PASS');
+  for (const value of [deep(33),{g:{arr:['x']}},{g:{count:1}},{g:{x:null}},{g:{' ':'x'}},
+    {g:Object.fromEntries(Array.from({length:2000},(_,i)=>[i,'x']))}]) {
+    assert.equal((await compare('locale-parity',value,value)).status,'INVALID_INPUT');
+  }
+});

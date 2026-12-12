@@ -44,6 +44,26 @@ try {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     }
 
+    await page.locator('#source').selectOption('files');
+    await page.locator('#run').click();
+    await page.getByText('Choose both the approved reference and the proposed release.').waitFor();
+    const jsonFile = (name,data) => ({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+    const ref = {pickup:{address:'Address',time:'Time: {{time}}'}};
+    const next = {pickup:{address:'Adresse'}};
+    await page.context().setOffline(true);
+    await page.locator('#reference-file').setInputFiles(jsonFile('en.json',ref));
+    await page.locator('#candidate-file').setInputFiles(jsonFile('fr.json',next));
+    await page.locator('#run').click();
+    await page.getByText('/pickup/time · Missing from the proposed release.').waitFor();
+    next.pickup.time = 'Heure : {{time}}';
+    await page.locator('#candidate-file').setInputFiles(jsonFile('fr.json',next));
+    await page.locator('#run').click();
+    await page.getByText('Passed · No differences in the checked fields').waitFor();
+    await page.locator('#candidate-file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{')});
+    await page.locator('#run').click();
+    await page.getByText('bad.json must contain valid UTF-8 JSON.').waitFor();
+    assert.equal(await page.locator('#download').isVisible(),false);
+    await page.context().setOffline(false);
     console.log('PASS browser controls, sample results, corrections and download at width ' + width);
   }
 } finally {

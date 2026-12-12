@@ -30,7 +30,7 @@ In PowerShell use a pipeline, for example:
 
     Get-Content -Raw docs/checks/catalog-example.json | node check-data.mjs catalog-diff
 
-Supply a JSON object with reference and candidate. The catalog check expects arrays keyed by unique SKU. Use decimal strings for prices, uppercase three-letter currency codes and in_stock, out_of_stock or preorder for availability. The translation check expects flat dictionaries with unique keys and checks simple named placeholders such as {{name}}. Translation wording and linguistic quality require separate review.
+Supply a JSON object with reference and candidate. The catalog check expects arrays keyed by unique SKU. Use decimal strings for prices, uppercase three-letter currency codes and in_stock, out_of_stock or preorder for availability. The translation check accepts flat or nested dictionaries with unique keys and checks simple named placeholders such as {{name}}. Translation wording and linguistic quality require separate review.
 
 Both examples intentionally produce REVIEW. Exit codes are 0 for PASS, 1 for REVIEW and 2 for INVALID_INPUT. Each valid receipt identifies the input text by SHA-256, gives the full finding count and includes up to 100 findings. The input limit is 512 KiB and each side can contain up to 2,000 entries.
 

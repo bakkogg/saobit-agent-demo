@@ -27,15 +27,27 @@ function catalog(rows, side) {
 }
 
 function translations(input, side) {
-  requireInput(object(input) && Object.keys(input).length <= rowLimit, side + ' must be a flat translation object of up to 2,000 keys.');
+  requireInput(object(input), side + ' must be a translation dictionary.');
   const rows = new Map();
-  for (const [key, value] of Object.entries(input)) {
-    requireInput(key.trim() && typeof value === 'string', side + ' requires nonempty keys and string values.');
-    const tokens = [];
-    const rest = value.replace(/\{\{\s*([A-Za-z_][\w.]*)\s*\}\}/g, (_, name) => { tokens.push(name); return ''; });
-    requireInput(!rest.includes('{{') && !rest.includes('}}'), side + ' contains unsupported interpolation at key ' + key);
-    rows.set(key, {tokens:tokens.sort(), blank:!value.trim()});
+  let entries = 0;
+  function visit(dictionary, parent, depth) {
+    for (const [key, value] of Object.entries(dictionary)) {
+      entries++;
+      requireInput(entries <= rowLimit && depth <= 32, side + ' exceeds 2,000 entries or 32 path segments.');
+      requireInput(key.trim(), side + ' contains an empty translation key.');
+      const path = parent + '/' + key.replaceAll('~','~0').replaceAll('/','~1');
+      if (object(value)) {
+        visit(value,path,depth + 1);
+        continue;
+      }
+      requireInput(typeof value === 'string', side + ' requires a string or dictionary at ' + path);
+      const tokens = [];
+      const rest = value.replace(/\{\{\s*([A-Za-z_][\w.]*)\s*\}\}/g, (_, name) => { tokens.push(name); return ''; });
+      requireInput(!rest.includes('{{') && !rest.includes('}}'), side + ' contains unsupported interpolation at ' + path);
+      rows.set(path,{label:parent ? path : key,tokens:tokens.sort(),blank:!value.trim()});
+    }
   }
+  visit(input,'',1);
   return rows;
 }
 
@@ -64,13 +76,15 @@ export async function check(service, raw) {
     const refIndex = service === 'catalog-diff' ? index(data.reference) : null;
     const nextIndex = service === 'catalog-diff' ? index(data.candidate) : null;
     function pointer(key, field, positions) {
-      const segment = positions ? positions.get(key) : key.replaceAll('~','~0').replaceAll('/','~1');
+      if (!positions) return key;
+      const segment = positions.get(key);
       return '/' + segment + (field ? '/' + field : '');
     }
     function flag(key, issue, detail = {}) {
       count++;
       if (findings.length >= 100) return;
-      findings.push({key, issue, ...detail,
+      const label = service === 'locale-parity' ? (ref.get(key) ?? next.get(key)).label : key;
+      findings.push({key:label, issue, ...detail,
         referencePointer: ref.has(key) ? pointer(key,detail.field,refIndex) : null,
         candidatePointer: next.has(key) ? pointer(key,detail.field,nextIndex) : null});
     }
