@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON translation placeholder checker for i18next-style locales · SAOBIT</title>
+<meta name="description" content="Compare source and translated JSON files locally before release. Detect missing keys, blank strings and mismatched {{name}} interpolation placeholders. Use the browser, Node.js CLI or a pull request check.">
+<link rel="alternate" type="application/json" href="../services.json" title="SAOBIT service catalog">
+<style>
+*{box-sizing:border-box}body{background:#f6f2e9;color:#211b30;font:1.05rem/1.6 system-ui,sans-serif;margin:0}
+main{max-width:47rem;margin:auto;padding:2rem clamp(1.2rem,5vw,3rem) 4rem}nav{display:flex;justify-content:space-between}
+h1,h2{font-family:Georgia,serif;line-height:1.12}h1{font-size:clamp(2.5rem,7vw,4rem);margin-bottom:1rem}
+a{color:#533771;text-underline-offset:.2em}.primary{display:inline-block;background:#37274d;color:white;padding:.7rem 1.1rem;border-radius:.6rem;text-decoration:none}
+h2{margin:2.2rem 0 .6rem}pre{padding:1rem;background:#e8e1d9;border-radius:.5rem;overflow:auto}code{overflow-wrap:anywhere}a:focus-visible{outline:3px solid #8454bf;outline-offset:3px}
+</style>
+<main><nav><a href="../">SAOBIT</a><a href="../services.json">Agent catalog</a></nav>
+<h1>Check translation placeholders before release</h1>
+<p>Compare an approved locale such as <code>en.json</code> with a proposed translation such as <code>fr.json</code>. Both files stay on your device.</p>
+<a class="primary" href="./?service=locale-parity&amp;source=files">Check two JSON files</a>
+<h2>What gets flagged?</h2>
+<p>If the source says <code>Hello {{name}}</code> and the translation says <code>Bonjour {{nom}}</code>, the checker flags the changed variable. The translation needs the original variable name for the app to supply its value.</p>
+<p>The checker compares nested keys, empty translations, and the names and counts of simple double-brace placeholders. Use it for flat or nested JSON dictionaries with string values. Wording, plural rules and the full i18next formatting syntax need separate review.</p>
+<h2>Run locally with Node.js</h2>
+<p>Download the <a href="../saobit-release-check.zip">portable checker</a>, verify its SHA-256 against the <a href="../services.json">service catalog</a>, and extract it. From the extraction directory with Node.js 22 or later, run:</p>
+<pre><code>node saobit-release-check/scripts/check.mjs locale-parity en.json fr.json</code></pre>
+<p>The JSON receipt identifies each affected key. Exit code 0 means the checked fields passed, 1 means review the differences, and 2 means the input needs correction. To pin the approved file across revisions, append <code>--reference-sha256 HASH</code>.</p>
+<p><a href="translation-review.yml" download>Download the pull request workflow</a></p>
+</main></html>

@@ -23,6 +23,12 @@ try {
   const page = await browser.newPage();
   for (const width of [390,1280]) {
     await page.setViewportSize({width,height:844});
+    await page.goto(base + '/checks/translations.html');
+    await page.getByRole('link',{name:'Check two JSON files'}).click();
+    await page.locator('#reference-file').waitFor({state:'visible'});
+    assert.equal(await page.locator('#service').inputValue(),'locale-parity');
+    assert.equal(await page.locator('#source').inputValue(),'files');
+    assert.equal(await page.locator('#reference-file').isVisible(),true);
     await page.goto(base);
     await page.getByRole('link',{name:'Check release data'}).click();
     for (const [service,count] of [['catalog-diff',1],['locale-parity',2]]) {

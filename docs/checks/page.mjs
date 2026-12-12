@@ -5,7 +5,8 @@ const info = {
   'catalog-diff':['catalog-example.json','Supply two arrays of products with sku, price, currency and availability.'],
   'locale-parity':['locale-example.json','Supply two flat or nested dictionaries of translated strings. This checks keys, blank values and {{name}} placeholders.']
 };
-const selected = new URLSearchParams(location.search).get('service');
+const params = new URLSearchParams(location.search);
+const selected = params.get('service');
 if (Object.hasOwn(info,selected)) service.value = selected;
 let revision = 0;
 function clearResult() {
@@ -25,6 +26,10 @@ source.onchange = () => {
   byId('file-inputs').hidden = source.value !== 'files';
   byId('paste-input').hidden = source.value !== 'paste';
 };
+if (params.get('source') === 'files') {
+  source.value = 'files';
+  source.onchange();
+}
 byId('reference-file').onchange = byId('candidate-file').onchange = clearResult;
 async function fileInput() {
   const ref = byId('reference-file').files[0], next = byId('candidate-file').files[0];
