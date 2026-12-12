@@ -17,7 +17,10 @@ test('caller discovers the archive, verifies it and checks real files from an is
   const cwd=join(dir,'caller project');
   mkdirSync(cwd);
   execFileSync(process.env.SKILL_TEST_PYTHON || 'python3',['-m','zipfile','-e',archive,dir]);
-  const entry=join(dir,skill.name,'scripts','check.mjs');
+  assert.equal(skill.entrypoint,skill.name+'/scripts/check.mjs');
+  assert.deepEqual(skill.arguments,['SERVICE','REFERENCE.json','CANDIDATE.json']);
+  assert.deepEqual(skill.optionalArguments,['--reference-sha256','SHA256']);
+  const entry=join(dir,skill.entrypoint);
   const ref='approved file.json',next='release file.json';
   const save=(file,data)=>writeFileSync(join(cwd,file),JSON.stringify(data));
   const read=file=>readFileSync(join(cwd,file));
