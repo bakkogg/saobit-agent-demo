@@ -24,6 +24,34 @@ test('caller discovers the archive, verifies it and checks real files from an is
   const ref='approved file.json',next='release file.json';
   const save=(file,data)=>writeFileSync(join(cwd,file),JSON.stringify(data));
   const read=file=>readFileSync(join(cwd,file));
+  function revision(expectedCode,pin) {
+    const args=[entry,skill.revisionEvidence.command,ref,next,'revised.json','--reference-sha256',pin];
+    const proc=spawnSync(process.execPath,args,{cwd,encoding:'utf8'});
+    assert.equal(proc.status,expectedCode,proc.stderr+proc.stdout);
+    return JSON.parse(proc.stdout);
+  }
+  const source={'to/by':'Hi {{name}}',status:'Ready'};
+  const original={'to/by':'Salut {{nom}}',status:'Prêt'};
+  const repaired={...original,'to/by':'Salut {{name}}'};
+  save(ref,source);save(next,original);save('revised.json',repaired);
+  const approved=digest(read(ref));
+  const evidence=revision(0,approved);
+  assert.deepEqual(evidence.changedPaths,['/to~1by']);
+  assert.deepEqual(evidence.otherChangedPaths,[]);
+  assert.equal(evidence.before.status,'REVIEW');
+  assert.equal(evidence.after.status,'PASS');
+  assert.equal(evidence.before.referenceSha256,approved);
+  assert.equal(evidence.after.referenceSha256,approved);
+  assert.equal(evidence.before.candidateSha256,digest(read(next)));
+  assert.equal(evidence.after.candidateSha256,digest(read('revised.json')));
+  save('revised.json',{...repaired,status:'Autre'});
+  const extra=revision(1,approved);
+  assert.equal(extra.after.status,'PASS');
+  assert.deepEqual(extra.otherChangedPaths,['/status']);
+  save('revised.json',original);
+  assert.equal(revision(1,approved).after.status,'REVIEW');
+  writeFileSync(join(cwd,ref),JSON.stringify(source)+'\n');
+  assert.match(revision(2,approved).error,/approved SHA-256/);
   function run(service,reference,candidate,code,...extra){
     const proc=spawnSync(process.execPath,[entry,service,reference,candidate,...extra],{cwd,encoding:'utf8'});
     assert.equal(proc.status,code,proc.stderr+proc.stdout);

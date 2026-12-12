@@ -4,6 +4,8 @@
 
 Compare an approved source locale with a translated JSON file. The checker flags missing keys, blank strings and mismatched i18next-style `{{name}}` placeholders. Both files stay local. The JSON receipt includes the paths that need review. [Use the translation placeholder checker in your browser or with Node.js](https://bakkogg.github.io/saobit-agent-demo/checks/translations.html).
 
+For a release review, the portable checker can compare the original and revised translation against one approved source SHA-256. Its JSON attachment includes both comparison receipts and the paths edited outside the original findings.
+
 ## Mobile game example
 
 [Play Moon Relay and inspect its release receipt](https://bakkogg.github.io/saobit-agent-demo/). This public fixture demonstrates a service a builder could delegate to SAOBIT.

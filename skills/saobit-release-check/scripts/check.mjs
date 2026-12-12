@@ -34,16 +34,21 @@ const args = process.argv.slice(2);
 const [service,referencePath,candidatePath,option,pin] = args;
 let receipt;
 try {
-  if (!['catalog-diff','locale-parity'].includes(service) || ![3,5].includes(args.length) ||
-    (args.length===5 && (option!=='--reference-sha256' || !/^[a-f0-9]{64}$/i.test(pin)))) {
-    throw Error('Use SERVICE REFERENCE.json CANDIDATE.json [--reference-sha256 HASH].');
+  if (service === 'locale-revision') {
+    const {reviewRevision} = await import('./revision.mjs');
+    receipt = await reviewRevision(args.slice(1),readDocument);
+  } else {
+    if (!['catalog-diff','locale-parity'].includes(service) || ![3,5].includes(args.length) ||
+      (args.length===5 && (option!=='--reference-sha256' || !/^[a-f0-9]{64}$/i.test(pin)))) {
+      throw Error('Use SERVICE REFERENCE.json CANDIDATE.json [--reference-sha256 HASH].');
+    }
+    const reference = await readDocument(referencePath,'Reference',limit);
+    if (pin && reference.hash!==pin.toLowerCase()) throw Error('Reference bytes differ from the approved SHA-256.');
+    const candidate = await readDocument(candidatePath,'Candidate',limit-reference.size);
+    if (reference.dev===candidate.dev && reference.ino===candidate.ino) throw Error('Choose two distinct input files.');
+    receipt = {...await check(service,JSON.stringify({reference:reference.data,candidate:candidate.data})),
+      referenceSha256:reference.hash,candidateSha256:candidate.hash};
   }
-  const reference = await readDocument(referencePath,'Reference',limit);
-  if (pin && reference.hash!==pin.toLowerCase()) throw Error('Reference bytes differ from the approved SHA-256.');
-  const candidate = await readDocument(candidatePath,'Candidate',limit-reference.size);
-  if (reference.dev===candidate.dev && reference.ino===candidate.ino) throw Error('Choose two distinct input files.');
-  receipt = {...await check(service,JSON.stringify({reference:reference.data,candidate:candidate.data})),
-    referenceSha256:reference.hash,candidateSha256:candidate.hash};
 } catch (error) {
   receipt = {version:1,service,status:'INVALID_INPUT',error:error.message};
 }

@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parent
 name = "saobit-release-check"
 skill = root / "skills" / name
 output = root / "docs" / (name + ".zip")
-files = ["SKILL.md", "scripts/check.mjs", "scripts/engine.mjs"]
+files = ["SKILL.md", "scripts/check.mjs", "scripts/engine.mjs", "scripts/revision.mjs"]
 verify = sys.argv[1:] == ["--check"]
 if not verify and sys.argv[1:]:
     sys.exit("Use no arguments to build or --check to verify.")
