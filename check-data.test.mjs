@@ -67,3 +67,18 @@ test('nested dictionaries enforce total size and depth and reject non-string lea
     assert.equal((await compare('locale-parity',value,value)).status,'INVALID_INPUT');
   }
 });
+
+test('rejects repeated object keys before values can be overwritten',async()=>{
+  for (const raw of [
+    '{"reference":{"x":"a"},"candidate":{"x":"first","x":"last"}}',
+    '{"reference":{"x":"a"},"candidate":{"x":"first","\\u0078":"last"}}',
+    '{"reference":{"x":"a"},"candidate":{},"candidate":{"x":"ok"}}',
+    '{"reference":[{"sku":"A","price":"0","price":"1"}],"candidate":[]}'
+  ]) {
+    const result=await check(raw.includes('"sku"')?'catalog-diff':'locale-parity',raw);
+    assert.equal(result.status,'INVALID_INPUT');
+    assert.match(result.error,/repeats JSON key/);
+  }
+  const tricky={'a"b':'text containing { "key": [ ] } and a slash \\',group:{'a"b':'other scope'}};
+  assert.equal((await compare('locale-parity',tricky,tricky)).status,'PASS');
+});

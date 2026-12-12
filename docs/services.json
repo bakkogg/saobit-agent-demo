@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/bakkogg/saobit-agent-demo",
-  "agentSkill": {"name":"saobit-release-check","archive":"saobit-release-check.zip","sha256":"7bd6ffabdbe85cdbe14f8e900425d2e571e091beccde2b2ec98b57e6756545df","runtime":"Node.js 22+","services":["catalog-diff","locale-parity"]},
+  "agentSkill": {"name":"saobit-release-check","archive":"saobit-release-check.zip","sha256":"1ce0777081d7cf709447d670fbac8ad29e0c0ca641ce6f4f2965c331ea061797","runtime":"Node.js 22+","services":["catalog-diff","locale-parity"]},
   "releaseDataIntegration": {"services":["catalog-diff","locale-parity"],"workflow":"checks/release-check.yml","uses":"bakkogg/saobit-agent-demo@03e2ed47846f0735a6de374857af1c8903145d64","inputs":["service","input"],"alternativeInputs":["service","reference","candidate","reference_sha256"],"approvedReferenceWorkflow":"checks/approved-reference.yml","outputs":["status","receipt"]},
   "pullRequestLocales": {"publicRunForm":"https://github.com/bakkogg/saobit-agent-demo/issues/new?template=translation-run.yml","reusableWorkflow":"checks/translation-review.yml","workflow":"checks/changed-locales.yml","uses":"bakkogg/saobit-agent-demo/changed-locales@e57f8165655e8fc1f794715e476207b10e6fc82e","inputs":["base","head","directory","source","targets"],"optionalInputs":["filename"],"outputs":["status","receipt"],"statuses":["NO_CHANGES","PASS","REVIEW","INVALID_INPUT"]},
   "services": [

@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {open, realpath, mkdtemp, writeFile, appendFile} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {resolve, relative, isAbsolute, sep, join} from 'node:path';
-import {check, limit} from './docs/checks/engine.mjs';
+import {check,limit,parseReleaseJson,DuplicateKeyError} from './docs/checks/engine.mjs';
 
 async function readInput(workspace, filename) {
   if (!filename || isAbsolute(filename) || !filename.endsWith('.json')) throw Error('Expected a workspace-relative JSON file.');
@@ -50,12 +50,12 @@ try {
     } else {
       const candidate = await readInput(env.GITHUB_WORKSPACE,env.INPUT_CANDIDATE);
       if (reference.length + candidate.length > limit) throw Error('Input exceeds size limit.');
-      const envelope = JSON.stringify({reference:JSON.parse(decode(reference)),candidate:JSON.parse(decode(candidate))});
+      const envelope = JSON.stringify({reference:parseReleaseJson(decode(reference),'Reference'),candidate:parseReleaseJson(decode(candidate),'Candidate')});
       receipt = {...await check(service,envelope),referenceSha256,candidateSha256:digest(candidate)};
     }
   }
-} catch {
-  receipt = {version:1,status:'INVALID_INPUT',error:'Check the service and supply a readable UTF-8 JSON file inside the workspace (maximum 512 KiB).'};
+} catch (error) {
+  receipt = {version:1,status:'INVALID_INPUT',error:error instanceof DuplicateKeyError ? error.message : 'Check the service and supply a readable UTF-8 JSON file inside the workspace (maximum 512 KiB).'};
 }
 const directory = await mkdtemp(join(env.RUNNER_TEMP,'saobit-release-'));
 const path = join(directory,'receipt.json');

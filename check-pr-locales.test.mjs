@@ -56,6 +56,8 @@ for (const filename of ['', 'translation.json']) {
     assert.equal(run(fanout,removed,'REVIEW').results[0].reason,'TARGET_REMOVED');
     assert.equal(run(base,base,'INVALID_INPUT',{INPUT_TARGETS:'it'}).results[0].reason,'TARGET_NOT_CONFIGURED_AT_PATH');
     run(base,base,'INVALID_INPUT',{INPUT_HEAD:'HEAD'}); run(base,base,'INVALID_INPUT',{INPUT_FILENAME:'../private.json'});
+    writeFileSync(file('de'),'{"a":"Hallo","a":"Hallo {{name}}"}');
+    assert.match(run(removed,commit(),'INVALID_INPUT').results[0].error,/repeats JSON key "a"/);
     writeFileSync(file('de'),'{');
     run(removed,commit(),'INVALID_INPUT');
     unlinkSync(file('en'));

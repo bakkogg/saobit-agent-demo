@@ -29,6 +29,8 @@ for (const service of ['locale-parity','catalog-diff']) {
     run('./verify-correction.mjs',['correct',service]);
     env.FIXED = perform(0);
     run('./verify-correction.mjs',['verify',service]);
+    writeFileSync(join(cwd,'proposed.json'),'{"a":1,"a":2}');
+    assert.match(JSON.parse(readFileSync(perform(2))).error,/Candidate repeats JSON key/);
     env.INPUT_INPUT = 'ignored.json';
     perform(2);
     env.INPUT_INPUT = '';

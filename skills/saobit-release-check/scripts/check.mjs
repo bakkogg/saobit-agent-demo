@@ -1,7 +1,7 @@
 import {open} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {check,limit} from './engine.mjs';
+import {check,limit,parseReleaseJson,DuplicateKeyError} from './engine.mjs';
 
 async function readDocument(path,label,maximum) {
   let file;
@@ -19,9 +19,10 @@ async function readDocument(path,label,maximum) {
     }
     if (used > maximum) throw new RangeError();
     const bytes = buffer.subarray(0,used);
-    return {data:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),
+    return {data:parseReleaseJson(new TextDecoder('utf-8',{fatal:true}).decode(bytes),label),
       size:used,hash:createHash('sha256').update(bytes).digest('hex'),dev:info.dev,ino:info.ino};
   } catch (error) {
+    if (error instanceof DuplicateKeyError) throw error;
     if (error instanceof RangeError) throw Error('The combined file size exceeds 512 KiB.');
     throw Error(label+' must be a readable UTF-8 JSON file.');
   } finally {

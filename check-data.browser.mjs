@@ -63,6 +63,10 @@ try {
     await page.locator('#run').click();
     await page.getByText('bad.json must contain valid UTF-8 JSON.').waitFor();
     assert.equal(await page.locator('#download').isVisible(),false);
+    await page.locator('#candidate-file').setInputFiles({name:'fr.json',mimeType:'application/json',buffer:Buffer.from('{"x":"one","x":"two"}')});
+    await page.locator('#run').click();
+    await page.getByText('fr.json repeats JSON key "x".').waitFor();
+    assert.equal(await page.locator('#download').isVisible(),false);
     await page.context().setOffline(false);
     console.log('PASS browser controls, sample results, corrections and download at width ' + width);
   }

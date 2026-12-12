@@ -8,6 +8,33 @@ function requireInput(ok, message) {
   if (!ok) throw new Error(message);
 }
 
+export class DuplicateKeyError extends Error {}
+
+// Let the native parser validate the grammar. Walk the original text because
+// parsing has already collapsed any repeated object members in the result.
+export function parseReleaseJson(raw, label = 'Input') {
+  const parsed = JSON.parse(raw);
+  const objects = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === '{') { objects.push(new Set()); continue; }
+    if (ch === '}') { objects.pop(); continue; }
+    if (ch !== '"') continue;
+    const start = i;
+    for (i++; i < raw.length && raw[i] !== '"'; i++) {
+      if (raw[i] === '\\') i++;
+    }
+    let after = i + 1;
+    while (after < raw.length && ' \t\n\r'.includes(raw[after])) after++;
+    if (raw[after] !== ':') continue;
+    const key = JSON.parse(raw.slice(start,i+1));
+    const keys = objects.at(-1);
+    if (keys.has(key)) throw new DuplicateKeyError(label+' repeats JSON key '+JSON.stringify(key.slice(0,100))+'.');
+    keys.add(key);
+  }
+  return parsed;
+}
+
 function catalog(rows, side) {
   requireInput(Array.isArray(rows) && rows.length <= rowLimit, side + ' must be an array of up to 2,000 products.');
   const products = new Map();
@@ -64,7 +91,7 @@ export async function check(service, raw) {
     const digest = await crypto.subtle.digest('SHA-256', bytes);
     receipt.inputSha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
     requireInput(['catalog-diff','locale-parity'].includes(service), 'Unknown check.');
-    const data = JSON.parse(raw);
+    const data = parseReleaseJson(raw);
     requireInput(object(data) && own(data,'reference') && own(data,'candidate'), 'Supply reference and candidate.');
     const parse = service === 'catalog-diff' ? catalog : translations;
     const ref = parse(data.reference,'reference'), next = parse(data.candidate,'candidate');

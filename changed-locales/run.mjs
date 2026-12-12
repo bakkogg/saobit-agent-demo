@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {appendFile,mkdtemp,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {check,limit} from '../docs/checks/engine.mjs';
+import {check,limit,parseReleaseJson,DuplicateKeyError} from '../docs/checks/engine.mjs';
 
 const env = process.env;
 const base = env.INPUT_BASE, head = env.INPUT_HEAD;
@@ -30,12 +30,13 @@ function tree(commit,paths) {
   return entries;
 }
 const regular = file => file?.mode === '100644' || file?.mode === '100755';
-function read(file) {
+function read(file,label) {
   requireValue(Number(git('cat-file','-s',file.oid).toString()) <= limit,'Locale file exceeds 512 KiB.');
   const raw = git('cat-file','blob',file.oid);
   try {
-    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
-  } catch {
+    return parseReleaseJson(new TextDecoder('utf-8',{fatal:true}).decode(raw),label);
+  } catch (error) {
+    if (error instanceof DuplicateKeyError) throw error;
     throw Error('Locale file contains invalid UTF-8 or JSON.');
   }
 }
@@ -72,8 +73,8 @@ async function run() {
     }
     if (!sourceChanged && !changed(path)) continue;
     try {
-      referenceData ??= read(reference);
-      const candidate = read(file);
+      referenceData ??= read(reference,sourcePath);
+      const candidate = read(file,path);
       const result = await check('locale-parity',JSON.stringify({reference:referenceData,candidate}));
       results.push({path,blob:file.oid,...result});
     } catch (error) {

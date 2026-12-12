@@ -1,4 +1,4 @@
-import {check,limit} from './engine.mjs';
+import {check,limit,parseReleaseJson,DuplicateKeyError} from './engine.mjs';
 const byId = id => document.getElementById(id);
 const service = byId('service'), input = byId('input'), download = byId('download');
 const info = {
@@ -32,8 +32,9 @@ async function fileInput() {
   if (ref.size + next.size > limit) throw Error('The two files must fit within 512 KiB together.');
   async function parse(file) {
     try {
-      return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
-    } catch {
+      return parseReleaseJson(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()),file.name);
+    } catch (error) {
+      if (error instanceof DuplicateKeyError) throw error;
       throw Error(file.name + ' must contain valid UTF-8 JSON.');
     }
   }

@@ -38,6 +38,8 @@ test('caller discovers the archive, verifies it and checks real files from an is
   save(next,{menu:{pickup:'Retrait à {{time}}'}});
   assert.equal(run('locale-parity',ref,next,0).candidateSha256,digest(read(next)));
   assert.equal(run('locale-parity',ref,next,2,'--reference-sha256',first.referenceSha256).status,'INVALID_INPUT');
+  writeFileSync(join(cwd,next),'{"menu":{"pickup":"Retrait","pickup":"Retrait à {{time}}"}}');
+  assert.match(run('locale-parity',ref,next,2).error,/Candidate repeats JSON key "pickup"/);
   run('locale-parity',ref,ref,2);
   run('locale-parity',ref,'missing.json',2);
   writeFileSync(join(cwd,next),Buffer.from([0xff]));run('locale-parity',ref,next,2);
