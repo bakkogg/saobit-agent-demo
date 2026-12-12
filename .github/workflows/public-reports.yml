@@ -1,0 +1,25 @@
+name: Review public translation reports
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'collect-public-runs*.mjs'
+      - 'public-run-evidence.mjs'
+      - '.github/workflows/public-reports.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-translation-reports
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: node --test collect-public-runs.test.mjs
+      - run: node collect-public-runs.mjs

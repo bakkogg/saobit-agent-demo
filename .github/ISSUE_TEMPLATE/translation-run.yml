@@ -1,0 +1,19 @@
+name: Share a public translation run
+description: Let SAOBIT verify a public translation workflow run.
+title: "[Translation run] "
+body:
+  - type: markdown
+    attributes:
+      value: "Submit a public GitHub Actions run from the reusable SAOBIT translation review. The issue and the run link will be public. One link is enough. A second run on another pull request can show repeat use."
+  - type: input
+    id: first
+    attributes:
+      label: Public run
+      placeholder: https://github.com/OWNER/REPOSITORY/actions/runs/12345
+    validations:
+      required: true
+  - type: input
+    id: second
+    attributes:
+      label: Second public run (optional)
+      description: A run from the same repository on a different pull request.

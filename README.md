@@ -61,3 +61,7 @@ The action compares the base commit with the proposed merge commit using the com
 This check measures translation structure against the proposed source. Use the approved-reference workflow when your release requires evidence that the source matches an independently approved digest.
 
 For a single job that handles checkout, comparison and a job summary, use the [reusable translation review](https://bakkogg.github.io/saobit-agent-demo/checks/translation-review.yml). Set the directory and languages in your caller workflow. This runs in your repository with read-only contents permission. Public GitHub Actions run metadata may identify the version used. Use the standalone action workflow above when you need same-job access to the full local receipt.
+
+### Share a public run
+
+Maintainers can optionally [share a public translation run](https://github.com/bakkogg/saobit-agent-demo/issues/new?template=translation-run.yml). Paste one public run link, or two from the same repository. Submit only links you intend to make public. SAOBIT reads public GitHub metadata for the pinned reusable workflow. A daily [review summary](https://github.com/bakkogg/saobit-agent-demo/actions/workflows/public-reports.yml) covers the latest 100 issue and pull request entries and up to eight distinct submitted runs. Repeated attempts on one pull request count once. A report describes observed workflow use. Maintainer identity and private installations are outside its scope.
