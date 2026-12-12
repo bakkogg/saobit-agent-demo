@@ -29,7 +29,7 @@ jobs:
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - id: check
         continue-on-error: true
-        uses: bakkogg/saobit-agent-demo/changed-locales@e57f8165655e8fc1f794715e476207b10e6fc82e
+        uses: bakkogg/saobit-agent-demo/changed-locales@d540572be2bd2616be962c4f47ba8ef688faeb85
         with:
           base: ${{ steps.revisions.outputs.base }}
           head: ${{ steps.revisions.outputs.head }}

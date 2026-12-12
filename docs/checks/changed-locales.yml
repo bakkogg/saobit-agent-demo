@@ -13,7 +13,7 @@ jobs:
           persist-credentials: false
       - name: Check proposed translation changes
         id: locales
-        uses: bakkogg/saobit-agent-demo/changed-locales@e57f8165655e8fc1f794715e476207b10e6fc82e
+        uses: bakkogg/saobit-agent-demo/changed-locales@d540572be2bd2616be962c4f47ba8ef688faeb85
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.sha }}
