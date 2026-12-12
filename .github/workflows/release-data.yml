@@ -25,7 +25,7 @@ jobs:
       - name: Detect the difference
         id: first
         continue-on-error: true
-        uses: bakkogg/saobit-agent-demo@e5a28e2c4ac7a396ca2fbbfe4a01c68f2da49082
+        uses: bakkogg/saobit-agent-demo@03e2ed47846f0735a6de374857af1c8903145d64
         with:
           service: ${{ matrix.service }}
           reference: approved.json
@@ -38,7 +38,7 @@ jobs:
         run: node verify-correction.mjs correct ${{ matrix.service }}
       - name: Verify the proposed release
         id: fixed
-        uses: bakkogg/saobit-agent-demo@e5a28e2c4ac7a396ca2fbbfe4a01c68f2da49082
+        uses: bakkogg/saobit-agent-demo@03e2ed47846f0735a6de374857af1c8903145d64
         with:
           service: ${{ matrix.service }}
           reference: approved.json
