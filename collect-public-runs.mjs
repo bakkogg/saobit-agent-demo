@@ -86,7 +86,14 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     };
     const result=await collect(get);
     console.log(JSON.stringify(result,null,2));
-    if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY,summary(result));
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      await appendFile(process.env.GITHUB_STEP_SUMMARY,summary(result));
+      const incomplete = result.submissions.filter(row=>row.status==='INVALID_FORM' || row.runs.some(r=>
+        ['UNVERIFIED','OUTSIDE_SCAN_LIMIT'].includes(r.status) || ['PARTIAL_JOB_LIST','UNCONFIRMED'].includes(r.comparison))).length;
+      const counts = [result.submissions.length,result.uniqueRunsChecked,result.externalRepositories.length,
+        result.externalRepositories.filter(repo=>repo.pullRequests.length>=2).length,incomplete];
+      console.log('::notice title=SAOBIT public inbox v1::'+counts.join('/'));
+    }
   } catch {
     console.error('UNVERIFIED: GitHub issue inventory unavailable.');
     process.exitCode=2;
