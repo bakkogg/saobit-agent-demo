@@ -1,13 +1,13 @@
 const actionRepo = 'bakkogg/saobit-agent-demo';
 const workflow = actionRepo + '/.github/workflows/translation-review.yml';
-const pin = '12bf56aace6e2d95e93ffcfabc7bf838006d319c';
+const verifiedPins = new Set(['12bf56aace6e2d95e93ffcfabc7bf838006d319c','efeef024c34e0de478175c17391a77eaec301404']);
 const scanLimit = 12;
 
 function positiveId(value) {
   return Number.isSafeInteger(value) && value > 0;
 }
 export function referencesReview(run) {
-  return run.referenced_workflows?.some(ref => ref.path?.toLowerCase() === workflow+'@'+pin && ref.sha === pin) === true;
+  return run.referenced_workflows?.some(ref => ref.path?.toLowerCase() === workflow+'@'+ref.sha && verifiedPins.has(ref.sha)) === true;
 }
 export function comparedFiles(jobs) {
   return jobs.some(job => job.name?.endsWith(' / SAOBIT translation review') &&

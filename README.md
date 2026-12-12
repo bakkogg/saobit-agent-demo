@@ -71,3 +71,5 @@ Maintainers can optionally [share a public translation run](https://github.com/b
 [Download the portable skill](https://bakkogg.github.io/saobit-agent-demo/saobit-release-check.zip) and extract the folder into the skills directory supported by your agent. The [service catalog](https://bakkogg.github.io/saobit-agent-demo/services.json) publishes the archive SHA-256. The same folder is available under skills/saobit-release-check in this repository. The bundled Node.js 22+ checker compares local files and returns a JSON receipt. It needs no account or package installation.
 
 Example request: “Use saobit-release-check to compare locales/en.json with locales/fr.json and tell me whether the translation structure is ready for release.”
+
+Release checks reject repeated keys within a single JSON object, including equivalent Unicode escapes. Correct the ambiguous export before using its receipt. Existing integrations pinned to an earlier revision can adopt this behavior by updating to the version in the service catalog.
