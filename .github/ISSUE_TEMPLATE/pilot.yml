@@ -1,5 +1,5 @@
 name: Request a pilot check
-description: Suggest one release check for a game you own or maintain.
+description: Suggest one release check for a project you own or maintain.
 title: "[Pilot] "
 body:
   - type: markdown
@@ -8,8 +8,8 @@ body:
   - type: textarea
     id: check
     attributes:
-      label: What should a player be able to do?
-      placeholder: Finish the tutorial on a phone, restart it, and see the first level again.
+      label: What release decision should the check support?
+      placeholder: For example, flag price changes before my agent publishes a new catalog. Include which check you tried and what result would help.
     validations:
       required: true
   - type: checkboxes
@@ -19,3 +19,4 @@ body:
       options:
         - label: I own or maintain the project and would like to discuss this pilot.
           required: true
+

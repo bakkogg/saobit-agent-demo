@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check release data · SAOBIT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f2e9;color:#251c31;font:1rem/1.5 system-ui,sans-serif}main{max-width:52rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem)}nav,.actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}nav{justify-content:space-between}a{color:#533771}h1{font:500 clamp(2.6rem,7vw,4.4rem)/1 Georgia,serif;letter-spacing:-.05em;margin:2.4rem 0 1rem}label{font-weight:650;display:block;margin:1.2rem 0 .4rem}textarea,select{font:inherit;width:100%;background:white;border:1px solid #9c909e;border-radius:.5rem;padding:.7rem}textarea{font:.9rem/1.5 monospace;resize:vertical}button{font:inherit;padding:.65rem 1rem;border-radius:.5rem;cursor:pointer;background:#37274d;color:white;border:1px solid #37274d}.secondary{background:transparent;color:#37274d}output{font-weight:700;display:block;margin-top:1.4rem}li{margin:.6rem 0;overflow-wrap:anywhere}button:focus-visible,a:focus-visible{outline:3px solid #9861b5;outline-offset:2px}
+</style>
+<main><nav><a href="../">SAOBIT</a><a href="../services.json">Agent service catalog</a></nav>
+<h1>Check release data</h1><p>Compare your approved data with a proposed release. The comparison runs on this device.</p>
+<label for="service">What are you checking?</label><select id="service"><option value="catalog-diff">Product prices and availability</option><option value="locale-parity">Translation keys and placeholders</option></select>
+<p id="help"></p><button type="button" class="secondary" id="example">Load fictional example</button>
+<label for="input">Reference and candidate JSON</label><textarea id="input" rows="9" spellcheck="false"></textarea>
+<div class="actions"><button id="run">Compare</button><a id="download" hidden download="saobit-check.json">Save JSON result</a></div>
+<output id="result" aria-live="polite"></output><ul id="details"></ul></main><script type="module" src="page.mjs"></script></html>

@@ -1,0 +1,86 @@
+// Shared by the static page and the stdin client. All input stays with the caller.
+export const limit = 512 * 1024;
+const rowLimit = 2000;
+const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function requireInput(ok, message) {
+  if (!ok) throw new Error(message);
+}
+
+function catalog(rows, side) {
+  requireInput(Array.isArray(rows) && rows.length <= rowLimit, side + ' must be an array of up to 2,000 products.');
+  const products = new Map();
+  for (const [index, row] of rows.entries()) {
+    const label = side + '[' + index + ']';
+    requireInput(object(row) && typeof row.sku === 'string' && row.sku.trim() && row.sku.length <= 128,
+      label + ' requires a nonempty SKU of up to 128 characters.');
+    requireInput(!products.has(row.sku), label + ' repeats a SKU.');
+    requireInput(typeof row.price === 'string' && /^(?:0|[1-9]\d{0,14})(?:\.\d{1,6})?$/.test(row.price),
+      label + ' price must be a nonnegative decimal string (up to six fractional digits).');
+    requireInput(typeof row.currency === 'string' && /^[A-Z]{3}$/.test(row.currency),
+      label + ' requires a three-letter uppercase currency.');
+    requireInput(['in_stock','out_of_stock','preorder'].includes(row.availability), label + ' has unsupported availability.');
+    products.set(row.sku, row);
+  }
+  return products;
+}
+
+function translations(input, side) {
+  requireInput(object(input) && Object.keys(input).length <= rowLimit, side + ' must be a flat translation object of up to 2,000 keys.');
+  const rows = new Map();
+  for (const [key, value] of Object.entries(input)) {
+    requireInput(key.trim() && typeof value === 'string', side + ' requires nonempty keys and string values.');
+    const tokens = [];
+    const rest = value.replace(/\{\{\s*([A-Za-z_][\w.]*)\s*\}\}/g, (_, name) => { tokens.push(name); return ''; });
+    requireInput(!rest.includes('{{') && !rest.includes('}}'), side + ' contains unsupported interpolation at key ' + key);
+    rows.set(key, {tokens:tokens.sort(), blank:!value.trim()});
+  }
+  return rows;
+}
+
+function decimal(value) {
+  const [whole, fraction = ''] = value.split('.');
+  return whole + '.' + fraction.replace(/0+$/, '');
+}
+
+export async function check(service, raw) {
+  const receipt = {version:1, service, status:'INVALID_INPUT'};
+  try {
+    requireInput(typeof raw === 'string' && new TextEncoder().encode(raw).length <= limit, 'Maximum input is 512 KiB.');
+    const bytes = new TextEncoder().encode(raw);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    receipt.inputSha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+    requireInput(['catalog-diff','locale-parity'].includes(service), 'Unknown check.');
+    const data = JSON.parse(raw);
+    requireInput(object(data) && own(data,'reference') && own(data,'candidate'), 'Supply reference and candidate.');
+    const parse = service === 'catalog-diff' ? catalog : translations;
+    const ref = parse(data.reference,'reference'), next = parse(data.candidate,'candidate');
+    requireInput(ref.size > 0, 'Reference is empty.');
+    const findings = [];
+    let count = 0;
+    function flag(key, issue, detail = {}) {
+      count++;
+      if (findings.length < 100) findings.push({key, issue, ...detail});
+    }
+    for (const key of [...new Set([...ref.keys(), ...next.keys()])].sort()) {
+      if (!next.has(key)) { flag(key,'MISSING'); continue; }
+      if (!ref.has(key)) { flag(key,'ADDED'); continue; }
+      const expected = ref.get(key), actual = next.get(key);
+      if (service === 'catalog-diff') {
+        for (const field of ['price','currency','availability']) {
+          const equal = field === 'price' ? decimal(expected.price) === decimal(actual.price) : expected[field] === actual[field];
+          if (!equal) flag(key,'CHANGED',{field, expected:expected[field], actual:actual[field]});
+        }
+      } else {
+        if (!expected.blank && actual.blank) flag(key,'EMPTY_TRANSLATION');
+        if (JSON.stringify(expected.tokens) !== JSON.stringify(actual.tokens))
+          flag(key,'PLACEHOLDER_MISMATCH',{expected:expected.tokens, actual:actual.tokens});
+      }
+    }
+    return {...receipt,status:count ? 'REVIEW' : 'PASS',referenceCount:ref.size,candidateCount:next.size,
+      findingCount:count,findings,truncated:count > findings.length};
+  } catch (error) {
+    return {...receipt,error:error instanceof SyntaxError ? 'Invalid JSON.' : error.message};
+  }
+}

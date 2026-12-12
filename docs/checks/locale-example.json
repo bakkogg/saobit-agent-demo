@@ -1,0 +1,4 @@
+{
+  "reference": {"booking.confirmed":"Thanks, {{name}}. Your pickup is at {{time}}.","booking.cancel":"Cancel booking"},
+  "candidate": {"booking.confirmed":"Merci, {{name}}. Votre commande est confirmée."}
+}

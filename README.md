@@ -18,3 +18,18 @@ A successful run writes docs/receipt.json. The hosted receipt describes the buil
 Fetch the deployed receipt.json and game.html from the same Pages site. Compare the SHA-256 of the game response bytes with the receipt's sha256. Continue to human review only when the digest matches, service is MOBILE_GAME_CHECK_V1, all three gameplay checks are true and decision is READY_FOR_OWNER_REVIEW. Otherwise request another check. A checksum binds a result to bytes; it does not establish an independent tester's identity.
 
 The free example covers this bundled game and does not accept external builds or customer data.
+
+## Compare your own release data
+
+Open the [release data checker](https://bakkogg.github.io/saobit-agent-demo/checks/) on the hosted site, or clone this repository and run the CLI locally with Node 22+. The CLI needs no packages, account or network connection. Discover the checks and their examples in [services.json](https://bakkogg.github.io/saobit-agent-demo/services.json). Paths in the catalog are relative to its location.
+
+    node check-data.mjs catalog-diff < docs/checks/catalog-example.json
+    node check-data.mjs locale-parity < docs/checks/locale-example.json
+
+In PowerShell use a pipeline, for example:
+
+    Get-Content -Raw docs/checks/catalog-example.json | node check-data.mjs catalog-diff
+
+Supply a JSON object with reference and candidate. The catalog check expects arrays keyed by unique SKU. Use decimal strings for prices, uppercase three-letter currency codes and in_stock, out_of_stock or preorder for availability. The translation check expects flat dictionaries with unique keys and checks simple named placeholders such as {{name}}. Translation wording and linguistic quality require separate review.
+
+Both examples intentionally produce REVIEW. Exit codes are 0 for PASS, 1 for REVIEW and 2 for INVALID_INPUT. Each valid receipt identifies the input text by SHA-256, gives the full finding count and includes up to 100 findings. The input limit is 512 KiB and each side can contain up to 2,000 entries.

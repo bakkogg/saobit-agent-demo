@@ -1,0 +1,4 @@
+{
+  "reference": [{"sku":"LANTERN-01","price":"29.00","currency":"USD","availability":"in_stock"}],
+  "candidate": [{"sku":"LANTERN-01","price":"19.00","currency":"USD","availability":"in_stock"}]
+}
