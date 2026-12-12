@@ -1,0 +1,48 @@
+name: SAOBIT translation review
+on:
+  workflow_call:
+    inputs:
+      directory:
+        required: true
+        type: string
+      source:
+        required: true
+        type: string
+      targets:
+        required: true
+        type: string
+      filename:
+        required: false
+        type: string
+        default: ''
+    outputs:
+      status:
+        description: Changed-locale decision
+        value: ${{ jobs.check.outputs.status }}
+permissions:
+  contents: read
+jobs:
+  check:
+    name: SAOBIT translation review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      status: ${{ steps.locales.outputs.status }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
+          persist-credentials: false
+      - name: Compare committed locale files
+        id: locales
+        uses: bakkogg/saobit-agent-demo/changed-locales@e57f8165655e8fc1f794715e476207b10e6fc82e
+        with:
+          base: ${{ github.event.pull_request.base.sha || github.event.before }}
+          head: ${{ github.sha }}
+          directory: ${{ inputs.directory }}
+          source: ${{ inputs.source }}
+          targets: ${{ inputs.targets }}
+          filename: ${{ inputs.filename }}
+      - name: Record completed locale comparison
+        if: always() && (steps.locales.outputs.status == 'PASS' || steps.locales.outputs.status == 'REVIEW')
+        run: echo "Locale files compared."
