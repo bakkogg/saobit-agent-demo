@@ -1,0 +1,17 @@
+name: SAOBIT release data check
+description: Check catalog changes or translation parity on your runner and save a JSON receipt.
+inputs:
+  service:
+    description: catalog-diff or locale-parity
+    required: true
+  input:
+    description: Workspace-relative JSON file containing reference and candidate
+    required: true
+outputs:
+  status:
+    description: PASS, REVIEW or INVALID_INPUT
+  receipt:
+    description: Absolute path to the JSON receipt on this runner
+runs:
+  using: node24
+  main: check-action.mjs
