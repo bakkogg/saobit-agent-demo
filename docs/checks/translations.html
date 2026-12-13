@@ -37,4 +37,6 @@ h2{margin:2.2rem 0 .6rem}pre{padding:1rem;background:#e8e1d9;border-radius:.5rem
 <p>Give the portable checker the base and release .xcstrings files and the client glossary. It compares the selected language, checks developer comments and cites any matching client term.</p>
 <pre><code>node saobit-release-check/scripts/check.mjs xcstrings-review BASE.xcstrings RELEASE.xcstrings GLOSSARY.json --markdown</code></pre>
 <p>Omit <code>--markdown</code> for a JSON receipt. The review identifies the input revisions by hash. <a href="https://github.com/bakkogg/saobit-agent-demo/tree/main/fixtures/french-shop">French shop example and glossary format</a>.</p>
+<h3>Attach the review to a pull request</h3>
+<p>Save the <a href="apple-pr.yml" download>Apple PR workflow</a> under <code>.github/workflows/</code> and set the catalog and glossary paths once. On each pull request, it reads the same catalog path at the event’s base and head commits and uses the glossary from the base. In the Actions run, open Artifacts and download the Apple review for that PR and head commit. The ZIP contains <code>review.md</code> and <code>receipt.json</code>. A review finding or invalid input makes the check fail after upload. Artifacts are retained for 14 days.</p>
 </main></html>

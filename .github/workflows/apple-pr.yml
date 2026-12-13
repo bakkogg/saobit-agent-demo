@@ -1,0 +1,32 @@
+name: Apple String Catalog review
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # The PR merge commit has the base and head commits as parents.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compare base and head with the approved glossary
+        id: apple
+        uses: bakkogg/saobit-agent-demo/xcstrings-pr@9c44ad710e74c6de7c57669a5df6748212e891e5
+        with:
+          catalog: fixtures/french-shop/base.xcstrings
+          glossary: fixtures/french-shop/glossary.json
+      - name: Attach review and receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apple-string-review-pr-${{ github.event.number }}-${{ github.event.pull_request.head.sha }}
+          path: ${{ steps.apple.outputs.artifact-directory }}
+          if-no-files-found: error
+          retention-days: 14
+      - name: Require a passing catalog review
+        if: steps.apple.outputs.status != 'PASS'
+        run: |
+          echo 'Review the attached Markdown and JSON receipt before merging.'
+          exit 1

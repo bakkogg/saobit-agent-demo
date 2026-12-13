@@ -2,6 +2,8 @@
 
 ## Apple String Catalog PR review
 
+Install the [pull request workflow](https://bakkogg.github.io/saobit-agent-demo/checks/apple-pr.yml) in `.github/workflows/` and configure the catalog and client glossary paths. Ren reads both PR revisions automatically. Download the Markdown and JSON from the workflow run’s Artifacts section. The receipt records the PR number, base and head commits and hashes of all three inputs. REVIEW and INVALID_INPUT require attention. Branch protection controls whether a failed check blocks merging.
+
 Compare two native `.xcstrings` revisions against a client glossary and get a Markdown review for a pull request. The French shop fixture changes “Open” from a button to a store-status badge while keeping both strings identical. [Run the catalog check](https://bakkogg.github.io/saobit-agent-demo/checks/translations.html#apple) · [Example inputs](fixtures/french-shop)
 
 ## Check stale translation approvals after a UI context change
