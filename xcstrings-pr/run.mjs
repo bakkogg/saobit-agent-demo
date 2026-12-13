@@ -65,5 +65,26 @@ let markdown=receipt.markdown ?? '## Apple String Catalog review\n\n**INVALID_IN
 if(revision)markdown+='\n\nPR #'+revision.number+' · Base `'+revision.base+'` · Head `'+revision.head+'` · Glossary from base.';
 writeFileSync(join(output,'review.md'),markdown+'\n');
 writeFileSync(join(output,'receipt.json'),JSON.stringify({...receipt,revision,markdown},null,2)+'\n');
-appendFileSync(env.GITHUB_OUTPUT,'status='+receipt.status+'\nartifact-directory='+output+'\n');
+// Keep catalog text inside indented code blocks. Never interpret it as Markdown.
+function preview(value) {
+  const characters=Array.from(String(value));
+  return JSON.stringify(characters.length>180 ? characters.slice(0,179).join('')+'…' : String(value));
+}
+const lines=['## Apple String Catalog review','','**'+receipt.status+'**'];
+if(receipt.status==='INVALID_INPUT') {
+  lines.push('','The comparison could not be completed. Check the configured files and PR revisions.','',
+    '    Detail: '+preview(receipt.error));
+} else {
+  lines.push('','Keys requiring review: '+receipt.findingCount+' of '+receipt.keysCompared+'.');
+  for(const f of receipt.findings.slice(0,5)) {
+    lines.push('','    Label: '+preview(f.key),'    Reasons: '+f.reasons.map(r=>r.toLowerCase().replaceAll('_',' ')).join(', '));
+    if(f.after?.translation!=null)lines.push('    Current wording: '+preview(f.after.translation));
+    if(f.preferred!=null)lines.push('    Client-approved wording: '+preview(f.preferred));
+    lines.push('    Next: '+f.nextAction);
+  }
+  if(receipt.findingCount>5)lines.push('','Showing the first 5 findings. Open the artifact for the detailed review.');
+}
+const summary=join(root,'summary.md');
+writeFileSync(summary,lines.join('\n')+'\n');
+appendFileSync(env.GITHUB_OUTPUT,'status='+receipt.status+'\nartifact-directory='+output+'\nsummary-file='+summary+'\n');
 console.log('Apple String Catalog review: '+receipt.status);

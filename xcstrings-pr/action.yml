@@ -8,6 +8,8 @@ inputs:
     required: true
     description: Repository-relative client glossary JSON path in the base revision
 outputs:
+  summary-file:
+    description: Bounded Markdown excerpt to show in the Actions run summary
   status:
     description: PASS, REVIEW or INVALID_INPUT
   artifact-directory:
