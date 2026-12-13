@@ -2,10 +2,10 @@
   "sourceLanguage": "en",
   "strings": {
     "store.open": {
-      "comment": "Button for opening a store detail",
+      "comment": "Opening-status badge for a store that is currently open",
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Open" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir" } }
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvert" } }
       }
     },
     "checkout": {
