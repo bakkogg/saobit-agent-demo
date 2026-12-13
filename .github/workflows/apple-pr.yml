@@ -16,7 +16,7 @@ jobs:
         id: apple
         uses: bakkogg/saobit-agent-demo/xcstrings-pr@426f7caba9eea3807aa500929a238bf54373ee77
         with:
-          catalog: fixtures/french-shop/base.xcstrings
+          catalog: fixtures/french-shop/Localizable.xcstrings
           glossary: fixtures/french-shop/glossary.json
       - name: Attach review and receipt
         id: archive
