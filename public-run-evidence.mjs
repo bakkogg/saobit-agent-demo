@@ -1,6 +1,6 @@
 const actionRepo = 'bakkogg/saobit-agent-demo';
 const workflow = actionRepo + '/.github/workflows/translation-review.yml';
-const verifiedPins = new Set(['12bf56aace6e2d95e93ffcfabc7bf838006d319c','efeef024c34e0de478175c17391a77eaec301404']);
+const verifiedPins = new Set(['12bf56aace6e2d95e93ffcfabc7bf838006d319c','efeef024c34e0de478175c17391a77eaec301404','e7182b32f0432475ba2330871506445852f10d56']);
 const scanLimit = 12;
 
 function positiveId(value) {
