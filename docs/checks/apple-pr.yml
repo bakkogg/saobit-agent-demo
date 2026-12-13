@@ -14,17 +14,27 @@ jobs:
           persist-credentials: false
       - name: Compare base and head with the approved glossary
         id: apple
-        uses: bakkogg/saobit-agent-demo/xcstrings-pr@9c44ad710e74c6de7c57669a5df6748212e891e5
+        uses: bakkogg/saobit-agent-demo/xcstrings-pr@426f7caba9eea3807aa500929a238bf54373ee77
         with:
           catalog: Localizable.xcstrings
           glossary: localization/glossary.json
       - name: Attach review and receipt
+        id: archive
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: apple-string-review-pr-${{ github.event.number }}-${{ github.event.pull_request.head.sha }}
           path: ${{ steps.apple.outputs.artifact-directory }}
           if-no-files-found: error
           retention-days: 14
+      - name: Show review in the run summary
+        env:
+          REVIEW_SUMMARY: ${{ steps.apple.outputs.summary-file }}
+          REVIEW_ARCHIVE: ${{ steps.archive.outputs.artifact-url }}
+        run: |
+          test -s "$REVIEW_SUMMARY"
+          test -n "$REVIEW_ARCHIVE"
+          cat "$REVIEW_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+          printf '\n[Download the full review and JSON receipt](%s)\n' "$REVIEW_ARCHIVE" >> "$GITHUB_STEP_SUMMARY"
       - name: Require a passing catalog review
         if: steps.apple.outputs.status != 'PASS'
         run: |
