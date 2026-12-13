@@ -1,0 +1,17 @@
+name: SAOBIT Apple String Catalog PR review
+description: Compare the event's base and head catalogs against the base revision's client glossary.
+inputs:
+  catalog:
+    required: true
+    description: Repository-relative path to the same .xcstrings file in both revisions
+  glossary:
+    required: true
+    description: Repository-relative client glossary JSON path in the base revision
+outputs:
+  status:
+    description: PASS, REVIEW or INVALID_INPUT
+  artifact-directory:
+    description: Directory containing review.md and receipt.json only
+runs:
+  using: node24
+  main: run.mjs
