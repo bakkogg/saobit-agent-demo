@@ -55,6 +55,13 @@ for (const filename of ['', 'translation.json']) {
     const fix=commit();
     assert.deepEqual(run(typo,fix,'PASS').results[0].fixedPlaceholders,['/a']);
     assert.match(readFileSync(join(temp,'summary'),'utf8'),/Placeholder fixed at <code>\/a<\/code>/);
+    write('de',{a:'Hallo {{name}}',b:'Privater Text'});
+    const additional=commit();
+    const held=run(typo,additional,'REVIEW',{GITHUB_ACTIONS:'true'});
+    assert.deepEqual(held.results[0].otherChangedPaths,['/b']);
+    const rendered=readFileSync(join(temp,'summary'),'utf8');
+    assert.match(rendered,/Also changed outside the original findings: <code>\/b<\/code>/);
+    assert.doesNotMatch(rendered,/Privater Text/);
     write('en',{a:'Hello {{name}}',b:'New message'});
     const fanout = commit();
     assert.equal(run(corrected,fanout,'REVIEW').results.length,2);

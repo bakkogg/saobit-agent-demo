@@ -148,7 +148,17 @@ if (env.GITHUB_ACTIONS === 'true') {
     const message = row.otherChangedPaths?.length ? 'Additional fields changed alongside a translation repair.'
       : row.wordingChangedPaths?.length ? 'Wording changed in a field with a placeholder repair.'
       : row.status === 'INVALID_INPUT' ? 'Locale input could not be compared.' : 'Translation differences need review.';
-    console.log('::warning file='+row.path+',title=Translation review::'+message+' Open the run summary for details.');
+    const notes = [];
+    function annotate(label,paths) {
+      if (!paths?.length) return;
+      const path = paths[0];
+      const name = path.slice(0,100).replace(/[^a-zA-Z0-9_./ -]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'));
+      notes.push(label+' '+name+(path.length>100?'…':'')+(paths.length>1?' (+'+(paths.length-1)+' more)':'')+'.');
+    }
+    annotate('Placeholder fixed at',row.fixedPlaceholders);
+    annotate('Also changed:',row.otherChangedPaths);
+    annotate('Wording changed at',row.wordingChangedPaths);
+    console.log('::warning file='+row.path+',title=Translation review::'+[message,...notes].join(' '));
   }
 }
 process.exitCode = {PASS:0,NO_CHANGES:0,REVIEW:1,INVALID_INPUT:2}[receipt.status];
