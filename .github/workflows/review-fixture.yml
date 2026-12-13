@@ -1,0 +1,12 @@
+name: Translation review
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  translations:
+    uses: bakkogg/saobit-agent-demo/.github/workflows/translation-review.yml@c64ae54213b7af5968fdf3043165d7a887e7f19e
+    with:
+      directory: locales
+      source: en
+      targets: de,fr
+      # filename: translation.json
