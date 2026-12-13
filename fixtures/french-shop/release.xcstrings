@@ -1,0 +1,19 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "store.open": {
+      "comment": "Opening-status badge for a store that is currently open",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir" } }
+      }
+    },
+    "checkout": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checkout" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Paiement" } }
+      }
+    }
+  },
+  "version": "1.0"
+}

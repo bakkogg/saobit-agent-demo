@@ -21,6 +21,40 @@ test('caller discovers the archive, verifies it and checks real files from an is
   assert.deepEqual(skill.arguments,['SERVICE','REFERENCE.json','CANDIDATE.json']);
   assert.deepEqual(skill.optionalArguments,['--reference-sha256','SHA256']);
   const entry=join(dir,skill.entrypoint);
+  const fixture=new URL('./fixtures/french-shop/',import.meta.url);
+  const baseText=readFileSync(new URL('base.xcstrings',fixture),'utf8');
+  const proposedText=readFileSync(new URL('release.xcstrings',fixture),'utf8');
+  const glossaryText=readFileSync(new URL('glossary.json',fixture),'utf8');
+  const basePath=join(cwd,'base.xcstrings'),releasePath=join(cwd,'release.xcstrings'),termsPath=join(cwd,'terms.json');
+  writeFileSync(basePath,baseText);
+  writeFileSync(termsPath,glossaryText);
+  const apple=catalog.services.find(service=>service.id==='xcstrings-review');
+  assert.ok(apple);
+  function shop(input,status,format=[]) {
+    writeFileSync(releasePath,input);
+    const run=spawnSync(process.execPath,[entry,apple.id,basePath,releasePath,termsPath,...format],{cwd,encoding:'utf8'});
+    assert.equal(run.status,status,run.stdout+run.stderr);
+    return format.length ? run.stdout.trimEnd() : JSON.parse(run.stdout);
+  }
+  const shopReview=shop(proposedText,1);
+  assert.deepEqual(shopReview.findings.map(f=>[f.key,f.reasons,f.preferred]),[
+    ['store.open',['CONTEXT_CHANGED','GLOSSARY_MISMATCH'],'Ouvert']]);
+  assert.equal(shopReview.keysCompared,2);
+  assert.deepEqual(shopReview.sha256,{base:digest(baseText),release:digest(proposedText),glossary:digest(glossaryText)});
+  assert.equal(shop(proposedText,1,['--markdown']),shopReview.markdown);
+  assert.match(shopReview.markdown,/Ouvrir/);
+  assert.doesNotMatch(shopReview.markdown,/checkout|Paiement/);
+  assert.equal(shop(baseText,0).findingCount,0);
+  assert.deepEqual(shop(proposedText.replace('Ouvrir','Ouvert'),1).findings[0].reasons,['CONTEXT_CHANGED','TRANSLATION_CHANGED']);
+  const variants=JSON.parse(baseText);
+  variants.strings.checkout.localizations.fr={variations:{plural:{one:{stringUnit:{state:'translated',value:'Un'}}}}};
+  assert.ok(shop(JSON.stringify(variants),1).findings[0].reasons.includes('VARIANT_REVIEW_REQUIRED'));
+  delete variants.strings.checkout.localizations.fr;
+  assert.ok(shop(JSON.stringify(variants),1).findings[0].reasons.includes('MISSING_TRANSLATION'));
+  delete variants.strings.checkout;
+  assert.ok(shop(JSON.stringify(variants),1).findings[0].reasons.includes('KEY_REMOVED'));
+  assert.equal(shop(baseText.replace('"1.0"','"2.0"'),2).status,'INVALID_INPUT');
+  assert.equal(shop(baseText.replace('"version":','"version":"1.0","version":'),2).status,'INVALID_INPUT');
   const ref='approved file.json',next='release file.json';
   const save=(file,data)=>writeFileSync(join(cwd,file),JSON.stringify(data));
   const read=file=>readFileSync(join(cwd,file));

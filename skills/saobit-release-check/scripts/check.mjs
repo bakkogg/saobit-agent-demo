@@ -34,7 +34,10 @@ const args = process.argv.slice(2);
 const [service,referencePath,candidatePath,option,pin] = args;
 let receipt;
 try {
-  if (service === 'locale-context') {
+  if (service === 'xcstrings-review') {
+    const {reviewStringCatalog} = await import('./xcstrings.mjs');
+    receipt = await reviewStringCatalog(args.slice(1,args.at(-1)==='--markdown' ? -1 : undefined),readDocument);
+  } else if (service === 'locale-context') {
     const {reviewContext} = await import('./context.mjs');
     receipt = await reviewContext(args.slice(1),readDocument);
   } else if (service === 'locale-revision') {
@@ -55,5 +58,6 @@ try {
 } catch (error) {
   receipt = {version:1,service,status:'INVALID_INPUT',error:error.message};
 }
-console.log(JSON.stringify(receipt));
+console.log(service === 'xcstrings-review' && args.at(-1)==='--markdown' && receipt.markdown
+  ? receipt.markdown : JSON.stringify(receipt));
 process.exitCode = {PASS:0,REVIEW:1,INVALID_INPUT:2}[receipt.status];

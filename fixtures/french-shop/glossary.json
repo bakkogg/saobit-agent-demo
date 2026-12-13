@@ -1,0 +1,10 @@
+{
+  "locale": "fr",
+  "terms": {
+    "store.open": {
+      "source": "Open",
+      "comment": "Opening-status badge for a store that is currently open",
+      "preferred": "Ouvert"
+    }
+  }
+}

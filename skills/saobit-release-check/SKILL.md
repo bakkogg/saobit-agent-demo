@@ -5,6 +5,16 @@ description: Compare proposed product catalog or translation JSON with an approv
 
 # SAOBIT release check
 
+For an Apple String Catalog PR, use the two original catalog revisions and the client glossary:
+
+    node "<skill-directory>/scripts/check.mjs" xcstrings-review BASE.xcstrings RELEASE.xcstrings GLOSSARY.json --markdown
+
+Omit `--markdown` for a JSON receipt including the PR text and the three input hashes. Exit 0 means PASS, 1 means REVIEW and 2 means INVALID_INPUT. Use the trusted base revision and glossary from the client. The glossary selects one target locale and maps each applicable key to an exact source, developer comment and preferred label. For example:
+
+    {"locale":"fr","terms":{"store.open":{"source":"Open","comment":"Store status badge","preferred":"Ouvert"}}}
+
+Version 1.0 catalogs and three files totaling up to 512 KiB are supported. Missing target strings, stale entries and plural, device or substitution structures require review. Screen context comes from catalog comments. The command writes its review to stdout.
+
 Use the bundled Node.js 22+ command from the caller project. Resolve the script path relative to this SKILL.md. Relative input paths are interpreted from the caller's working directory.
 
     node "<skill-directory>/scripts/check.mjs" locale-parity "locales/en.json" "locales/fr.json"

@@ -33,4 +33,8 @@ h2{margin:2.2rem 0 .6rem}pre{padding:1rem;background:#e8e1d9;border-radius:.5rem
 <p>Compare each label’s source, translation and screen context with the client’s pinned approval. A label moved from pricing to booking needs a new review even if its text is identical.</p>
 <pre><code>node saobit-release-check/scripts/check.mjs locale-context approved.json release.json --reference-sha256 APPROVED_HASH</code></pre>
 <p>The portable checker includes the input format and a worked example. The receipt names the affected key and the client’s approved term for the new context, when supplied.</p>
+<h2 id="apple">Review an Apple String Catalog pull request</h2>
+<p>Give the portable checker the base and release .xcstrings files and the client glossary. It compares the selected language, checks developer comments and cites any matching client term.</p>
+<pre><code>node saobit-release-check/scripts/check.mjs xcstrings-review BASE.xcstrings RELEASE.xcstrings GLOSSARY.json --markdown</code></pre>
+<p>Omit <code>--markdown</code> for a JSON receipt. The review identifies the input revisions by hash. <a href="https://github.com/bakkogg/saobit-agent-demo/tree/main/fixtures/french-shop">French shop example and glossary format</a>.</p>
 </main></html>
