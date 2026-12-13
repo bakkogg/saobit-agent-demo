@@ -10,6 +10,7 @@ on:
       - '.github/workflows/public-reports.yml'
 permissions:
   contents: read
+  issues: read
 concurrency:
   group: public-translation-reports
   cancel-in-progress: false
@@ -23,3 +24,5 @@ jobs:
           persist-credentials: false
       - run: node --test collect-public-runs.test.mjs
       - run: node collect-public-runs.mjs
+        env:
+          SAOBIT_INBOX_READ_TOKEN: ${{ github.token }}

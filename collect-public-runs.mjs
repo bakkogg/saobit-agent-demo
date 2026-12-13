@@ -3,6 +3,7 @@ import {pathToFileURL} from 'node:url';
 import {inspect} from './public-run-evidence.mjs';
 
 const demo = 'bakkogg/saobit-agent-demo';
+const inventoryRoute = 'repos/'+demo+'/issues?state=all&sort=updated&direction=desc&per_page=100';
 const prefix = '[Translation run]';
 const maxRuns = 8;
 const canonicalRun = /^https:\/\/github\.com\/([a-z\d][a-z\d-]{0,38}\/[a-z\d_.-]{1,100})\/actions\/runs\/([1-9]\d{0,15})\/?$/i;
@@ -29,7 +30,7 @@ function fields(body) {
 }
 
 export async function collect(get) {
-  const issues = await get('repos/'+demo+'/issues?state=all&sort=updated&direction=desc&per_page=100');
+  const issues = await get(inventoryRoute);
   const report = {window:'100 most recently updated issues and pull requests',entriesScanned:issues.length,
     maxRuns,uniqueRunsChecked:0,submissions:[],externalRepositories:[]};
   const seen = new Map(), prs = new Map();
@@ -79,8 +80,12 @@ export function summary(report) {
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   try {
     const get=async route=>{
-      const response=await fetch('https://api.github.com/'+route,{redirect:'error',signal:AbortSignal.timeout(12000),
-        headers:{accept:'application/vnd.github+json','user-agent':'saobit-public-run-check'}});
+      const headers={accept:'application/vnd.github+json','user-agent':'saobit-public-run-check'};
+      if (route===inventoryRoute && process.env.SAOBIT_INBOX_READ_TOKEN) {
+        headers.authorization='Bearer '+process.env.SAOBIT_INBOX_READ_TOKEN;
+      }
+      const response=await fetch('https://api.github.com/'+route,{redirect:'error',signal:AbortSignal.timeout(12000),headers});
+      if (!response.ok && route===inventoryRoute) console.error('Issue inventory returned HTTP '+response.status+'.');
       if (!response.ok) throw Error('GitHub metadata unavailable.');
       return response.json();
     };
