@@ -33,7 +33,14 @@ export async function reviewRevision(args,readDocument) {
   }
   const before = await compare(beforeFile,'Original comparison');
   const after = await compare(afterFile,'Revised comparison');
-  const first = indexedValues(beforeFile.data), last = indexedValues(afterFile.data);
+  const changes = revisionChanges(beforeFile.data,afterFile.data,before,after);
+  return {version:1,service:'locale-revision',status:changes.status,
+    scope:'JSON structure and simple interpolation placeholders; wording and application rendering require separate review.',
+    before,after,changedPaths:changes.changedPaths,otherChangedPaths:changes.otherChangedPaths,wordingChangedPaths:changes.wordingChangedPaths};
+}
+
+export function revisionChanges(original,revised,before,after) {
+  const first = indexedValues(original), last = indexedValues(revised);
   const changedPaths = [...new Set([...first.keys(),...last.keys()])].filter(path => first.get(path) !== last.get(path)).sort();
   const flagged = new Set(before.findings.map(item => item.candidatePointer ?? item.referencePointer));
   const otherChangedPaths = changedPaths.filter(path => !flagged.has(path));
@@ -43,7 +50,5 @@ export async function reviewRevision(args,readDocument) {
     .filter(path => typeof last.get(path) === 'string' &&
       first.get(path).replace(placeholderPattern,'') !== last.get(path).replace(placeholderPattern,''));
   const needsReview = before.truncated || after.status === 'REVIEW' || otherChangedPaths.length > 0 || wordingChangedPaths.length > 0;
-  return {version:1,service:'locale-revision',status:needsReview ? 'REVIEW' : 'PASS',
-    scope:'JSON structure and simple interpolation placeholders; wording and application rendering require separate review.',
-    before,after,changedPaths,otherChangedPaths,wordingChangedPaths};
+  return {status:needsReview ? 'REVIEW' : 'PASS',changedPaths,otherChangedPaths,wordingChangedPaths};
 }

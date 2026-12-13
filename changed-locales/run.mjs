@@ -2,6 +2,7 @@ import {execFileSync} from 'node:child_process';
 import {appendFile,mkdtemp,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {check,limit,parseReleaseJson,DuplicateKeyError} from '../docs/checks/engine.mjs';
+import {revisionChanges} from '../skills/saobit-release-check/scripts/revision.mjs';
 
 const env = process.env;
 const base = env.INPUT_BASE, head = env.INPUT_HEAD;
@@ -76,7 +77,33 @@ async function run() {
       referenceData ??= read(reference,sourcePath);
       const candidate = read(file,path);
       const result = await check('locale-parity',JSON.stringify({reference:referenceData,candidate}));
-      results.push({path,blob:file.oid,...result});
+      const row = {path,blob:file.oid,...result};
+      const previous = before.get(path);
+      if (!sourceChanged && regular(previous) && result.status !== 'INVALID_INPUT') {
+        // A malformed old translation can still be replaced by a valid one.
+        let original;
+        try { original = read(previous,path); } catch { row.history = 'BASE_UNAVAILABLE'; }
+        if (original !== undefined) {
+          const prior = await check('locale-parity',JSON.stringify({reference:referenceData,candidate:original}));
+          if (prior.status === 'INVALID_INPUT') row.history = 'BASE_UNAVAILABLE';
+          else {
+            const delta = revisionChanges(original,candidate,prior,result);
+            row.changedPaths = delta.changedPaths;
+            if (prior.status === 'REVIEW') {
+              row.parityStatus = result.status;
+              row.status = delta.status;
+              row.otherChangedPaths = delta.otherChangedPaths;
+              row.wordingChangedPaths = delta.wordingChangedPaths;
+              row.baseFindingsTruncated = prior.truncated;
+              const outstanding = new Set(result.findings.map(f => f.referencePointer ?? f.candidatePointer));
+              row.fixedPlaceholders = result.truncated ? [] : prior.findings
+                .filter(f => f.issue === 'PLACEHOLDER_MISMATCH' && !outstanding.has(f.referencePointer))
+                .map(f => f.referencePointer);
+            }
+          }
+        }
+      }
+      results.push(row);
     } catch (error) {
       results.push({path,status:'INVALID_INPUT',error:error.message});
     }
@@ -97,10 +124,31 @@ if (env.GITHUB_STEP_SUMMARY) {
   if (receipt.sourceChanged) lines.push('The source changed. All configured targets were considered.','');
   for (const result of receipt.results || []) {
     const count = result.findingCount === undefined ? '' : ' · '+result.findingCount+' differences';
-    // Only validated paths, fixed statuses and counts belong in a shared job summary.
-    lines.push('- '+result.path+' — '+result.status+count);
+    lines.push('- '+result.path+' — '+result.status+(result.parityStatus ? '' : count));
+    const field = pointer => '<code>'+pointer.slice(0,160).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'�')
+      .replace(/[^a-zA-Z0-9_./ -]/gu,ch=>'&#'+ch.codePointAt(0)+';')+(pointer.length>160?'…':'')+'</code>';
+    function list(label,paths) {
+      if (!paths?.length) return;
+      lines.push('  - '+label+' '+paths.slice(0,5).map(field).join(', ')+(paths.length>5?' (+'+(paths.length-5)+' more)':''));
+    }
+    list('Placeholder fixed at',result.fixedPlaceholders);
+    list('Also changed outside the original findings:',result.otherChangedPaths);
+    list('Wording changed around a repaired or edited placeholder:',result.wordingChangedPaths);
+    if (!result.parityStatus) list('Changed fields:',result.changedPaths);
+    list('Outstanding findings:',result.findings?.map(f=>f.referencePointer ?? f.candidatePointer));
+    if (result.baseFindingsTruncated || result.truncated) lines.push('  - Finding list incomplete. Review the full file diff.');
+    if (result.history === 'BASE_UNAVAILABLE') lines.push('  - Prior target could not be compared. Review the file diff.');
   }
   await appendFile(env.GITHUB_STEP_SUMMARY,lines.join('\n')+'\n');
 }
 console.log('SAOBIT '+receipt.status+' · '+(receipt.results?.length ?? 0)+' target results');
+if (env.GITHUB_ACTIONS === 'true') {
+  for (const row of receipt.results || []) {
+    if (row.status !== 'REVIEW' && row.status !== 'INVALID_INPUT') continue;
+    const message = row.otherChangedPaths?.length ? 'Additional fields changed alongside a translation repair.'
+      : row.wordingChangedPaths?.length ? 'Wording changed in a field with a placeholder repair.'
+      : row.status === 'INVALID_INPUT' ? 'Locale input could not be compared.' : 'Translation differences need review.';
+    console.log('::warning file='+row.path+',title=Translation review::'+message+' Open the run summary for details.');
+  }
+}
 process.exitCode = {PASS:0,NO_CHANGES:0,REVIEW:1,INVALID_INPUT:2}[receipt.status];

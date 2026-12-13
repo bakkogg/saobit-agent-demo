@@ -25,9 +25,10 @@ for (const filename of ['', 'translation.json']) {
     function run(base,head,expected,extra = {}) {
       const output = join(temp,'outputs');
       writeFileSync(output,'');
+      writeFileSync(join(temp,'summary'),'');
       const action = fileURLToPath(new URL('./changed-locales/run.mjs',import.meta.url));
       const p = spawnSync(process.execPath,[action],{cwd:temp,encoding:'utf8',env:{...process.env,
-        GITHUB_WORKSPACE:repo,GITHUB_OUTPUT:output,RUNNER_TEMP:temp,INPUT_SOURCE:'en',INPUT_TARGETS:'de,fr',
+        GITHUB_STEP_SUMMARY:join(temp,'summary'),GITHUB_WORKSPACE:repo,GITHUB_OUTPUT:output,RUNNER_TEMP:temp,INPUT_SOURCE:'en',INPUT_TARGETS:'de,fr',
         INPUT_DIRECTORY:'locales',INPUT_BASE:base,INPUT_HEAD:head,INPUT_FILENAME:filename,...extra}});
       assert.equal(p.status,({PASS:0,NO_CHANGES:0,REVIEW:1,INVALID_INPUT:2})[expected],p.stdout+p.stderr);
       const receiptPath = readFileSync(output,'utf8').trim().split('\n')[1].slice(8);
@@ -47,7 +48,13 @@ for (const filename of ['', 'translation.json']) {
     assert.equal(r.results.length,1);
     assert.equal(r.results[0].findings[0].candidatePointer,'/a');
     const corrected = commit();
-    assert.equal(run(changed,corrected,'PASS').results.length,1);
+    assert.deepEqual(run(changed,corrected,'REVIEW').results[0].wordingChangedPaths,['/a']);
+    write('de',{a:'Hallo {{nom}}'});
+    const typo=commit();
+    write('de',{a:'Hallo {{name}}'});
+    const fix=commit();
+    assert.deepEqual(run(typo,fix,'PASS').results[0].fixedPlaceholders,['/a']);
+    assert.match(readFileSync(join(temp,'summary'),'utf8'),/Placeholder fixed at <code>\/a<\/code>/);
     write('en',{a:'Hello {{name}}',b:'New message'});
     const fanout = commit();
     assert.equal(run(corrected,fanout,'REVIEW').results.length,2);
