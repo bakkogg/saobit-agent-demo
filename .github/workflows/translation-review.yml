@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       - name: Compare committed locale files
         id: locales
-        uses: bakkogg/saobit-agent-demo/changed-locales@d540572be2bd2616be962c4f47ba8ef688faeb85
+        uses: bakkogg/saobit-agent-demo/changed-locales@dca787f70ebdd9a5ea94f81f1b7f34c82f3d0c8a
         with:
           base: ${{ github.event.pull_request.base.sha || github.event.before }}
           head: ${{ github.sha }}

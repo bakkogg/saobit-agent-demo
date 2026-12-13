@@ -17,19 +17,19 @@ jobs:
           git config user.name Fixture
           git config user.email fixture@example.invalid
           mkdir locale-fixture
-          echo '{"greeting":"Hi {{name}}"}' > locale-fixture/en.json
-          echo '{"greeting":"Hallo {{name}}"}' > locale-fixture/de.json
-          echo '{"greeting":"Salut {{name}}"}' > locale-fixture/fr.json
+          echo '{"parcel":{"ready":"Ready at {{time}}"},"order":{"paid":"Paid"}}' > locale-fixture/en.json
+          echo '{"parcel":{"ready":"Bereit um {{zeit}}"},"order":{"paid":"Bezahlt"}}' > locale-fixture/de.json
+          echo '{"parcel":{"ready":"Prêt à {{time}}"},"order":{"paid":"Payé"}}' > locale-fixture/fr.json
           git add locale-fixture
           git commit -qm "Fictional reference"
           echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo '{"greeting":"Hallo"}' > locale-fixture/de.json
+          echo '{"parcel":{"ready":"Bereit um {{time}}"},"order":{"paid":"Offen"}}' > locale-fixture/de.json
           git add locale-fixture/de.json
           git commit -qm "Fictional translation edit"
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - id: check
         continue-on-error: true
-        uses: bakkogg/saobit-agent-demo/changed-locales@d540572be2bd2616be962c4f47ba8ef688faeb85
+        uses: bakkogg/saobit-agent-demo/changed-locales@dca787f70ebdd9a5ea94f81f1b7f34c82f3d0c8a
         with:
           base: ${{ steps.revisions.outputs.base }}
           head: ${{ steps.revisions.outputs.head }}
@@ -49,5 +49,7 @@ jobs:
           assert.equal(r.status,'REVIEW');
           assert.equal(r.results.length,1);
           assert.equal(r.results[0].path,'locale-fixture/de.json');
-          assert.equal(r.results[0].findings[0].issue,'PLACEHOLDER_MISMATCH');
+          assert.equal(r.results[0].parityStatus,'PASS');
+          assert.deepEqual(r.results[0].fixedPlaceholders,['/parcel/ready']);
+          assert.deepEqual(r.results[0].otherChangedPaths,['/order/paid']);
           JS
