@@ -34,7 +34,10 @@ const args = process.argv.slice(2);
 const [service,referencePath,candidatePath,option,pin] = args;
 let receipt;
 try {
-  if (service === 'locale-revision') {
+  if (service === 'locale-context') {
+    const {reviewContext} = await import('./context.mjs');
+    receipt = await reviewContext(args.slice(1),readDocument);
+  } else if (service === 'locale-revision') {
     const {reviewRevision} = await import('./revision.mjs');
     receipt = await reviewRevision(args.slice(1),readDocument);
   } else {

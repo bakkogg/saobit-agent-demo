@@ -24,6 +24,16 @@ When the caller supplies an approved SHA-256, append `--reference-sha256 HASH` t
 
 For recurring checks use the [public workflow catalog](https://bakkogg.github.io/saobit-agent-demo/services.json).
 
+To check whether an existing wording approval still applies on a different screen, use the approval hash supplied by the client:
+
+    node "<skill-directory>/scripts/check.mjs" locale-context approved.json release.json --reference-sha256 APPROVED_HASH
+
+Both files contain a locale and a flat entries dictionary keyed by stable UI identifiers. Each entry has source, translation and context strings. Only the approval file contains a terms dictionary per entry, mapping context names to client-approved labels for that source. For example:
+
+    {"locale":"de","entries":{"availability":{"source":"Free","context":"price","translation":"Kostenlos","terms":{"price":"Kostenlos","booking":"Frei"}}}}
+
+The release file supplies the observed context and translation, omitting terms. REVIEW lists affected keys, reasons, approved terms when available and the next decision. A context change still needs review if the proposed term already matches. PASS means the supplied entries retain their pinned approval. The checker does not inspect screens or infer context from a label.
+
 For evidence of a translation repair, keep the original candidate and write the correction to a separate file. Use the source SHA-256 from the approval record:
 
     node "<skill-directory>/scripts/check.mjs" locale-revision en.json de.original.json de.revised.json --reference-sha256 APPROVED_HASH

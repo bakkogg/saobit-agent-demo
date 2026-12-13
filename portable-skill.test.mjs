@@ -24,6 +24,26 @@ test('caller discovers the archive, verifies it and checks real files from an is
   const ref='approved file.json',next='release file.json';
   const save=(file,data)=>writeFileSync(join(cwd,file),JSON.stringify(data));
   const read=file=>readFileSync(join(cwd,file));
+  const price = {source:'Free',context:'price',translation:'Kostenlos'};
+  const release = row => ({locale:'de',entries:{'offer/status':row}});
+  save(ref,release({...price,terms:{price:'Kostenlos',booking:'Frei'}}));
+  const approvalHash=digest(read(ref));
+  function context(row,code,pin=approvalHash) {
+    save(next,release(row));
+    const run=spawnSync(process.execPath,[entry,skill.contextReview.command,ref,next,'--reference-sha256',pin],{cwd,encoding:'utf8'});
+    assert.equal(run.status,code,run.stderr+run.stdout);
+    return JSON.parse(run.stdout);
+  }
+  assert.equal(context(price,0).findingCount,0);
+  const moved=context({...price,context:'booking'},1);
+  assert.deepEqual(moved.findings.map(f=>[f.key,f.reasons,f.approvedTermForContext]),
+    [['offer/status',['CONTEXT_CHANGED'],'Frei']]);
+  assert.equal(moved.referenceSha256,approvalHash);
+  assert.ok(moved.findings[0].nextAction);
+  assert.equal(context({...price,context:'booking',translation:'Frei'},1).status,'REVIEW');
+  assert.equal(context({...price,source:'Open'},1).findings[0].approvedTermForContext,null);
+  assert.equal(context({...price,terms:{price:'Fake'}},2).status,'INVALID_INPUT');
+  assert.equal(context(price,2,'0'.repeat(64)).status,'INVALID_INPUT');
   function revision(expectedCode,pin) {
     const args=[entry,skill.revisionEvidence.command,ref,next,'revised.json','--reference-sha256',pin];
     const proc=spawnSync(process.execPath,args,{cwd,encoding:'utf8'});
