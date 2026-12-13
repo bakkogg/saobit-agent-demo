@@ -1,4 +1,4 @@
-import {check,limit} from './engine.mjs';
+import {check,limit,placeholderPattern} from './engine.mjs';
 
 // Record object/leaf type as well as value so empty dictionaries remain visible.
 function indexedValues(document) {
@@ -37,8 +37,13 @@ export async function reviewRevision(args,readDocument) {
   const changedPaths = [...new Set([...first.keys(),...last.keys()])].filter(path => first.get(path) !== last.get(path)).sort();
   const flagged = new Set(before.findings.map(item => item.candidatePointer ?? item.referencePointer));
   const otherChangedPaths = changedPaths.filter(path => !flagged.has(path));
-  const needsReview = before.truncated || after.status === 'REVIEW' || otherChangedPaths.length > 0;
+  const wordingChangedPaths = before.findings
+    .filter(item => item.issue === 'PLACEHOLDER_MISMATCH')
+    .map(item => item.candidatePointer)
+    .filter(path => typeof last.get(path) === 'string' &&
+      first.get(path).replace(placeholderPattern,'') !== last.get(path).replace(placeholderPattern,''));
+  const needsReview = before.truncated || after.status === 'REVIEW' || otherChangedPaths.length > 0 || wordingChangedPaths.length > 0;
   return {version:1,service:'locale-revision',status:needsReview ? 'REVIEW' : 'PASS',
     scope:'JSON structure and simple interpolation placeholders; wording and application rendering require separate review.',
-    before,after,changedPaths,otherChangedPaths};
+    before,after,changedPaths,otherChangedPaths,wordingChangedPaths};
 }

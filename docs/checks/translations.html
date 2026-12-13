@@ -28,4 +28,5 @@ h2{margin:2.2rem 0 .6rem}pre{padding:1rem;background:#e8e1d9;border-radius:.5rem
 <p>Keep the original candidate, save the revised file separately, and supply the SHA-256 from the source approval record. This command emits a single JSON attachment for the reviewer.</p>
 <pre><code>node saobit-release-check/scripts/check.mjs locale-revision en.json fr.original.json fr.revised.json --reference-sha256 APPROVED_HASH</code></pre>
 <p>The attachment lists which JSON paths changed and identifies all three files by hash. An edit outside the original reported findings stays in review even when the revised file passes the placeholder check.</p>
+<p>If a placeholder repair also changes the surrounding text, the receipt lists that field under <code>wordingChangedPaths</code> for a reviewer to read. The comparison includes punctuation and spaces.</p>
 </main></html>

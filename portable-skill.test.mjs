@@ -38,6 +38,7 @@ test('caller discovers the archive, verifies it and checks real files from an is
   const evidence=revision(0,approved);
   assert.deepEqual(evidence.changedPaths,['/to~1by']);
   assert.deepEqual(evidence.otherChangedPaths,[]);
+  assert.deepEqual(evidence.wordingChangedPaths,[]);
   assert.equal(evidence.before.status,'REVIEW');
   assert.equal(evidence.after.status,'PASS');
   assert.equal(evidence.before.referenceSha256,approved);
@@ -48,6 +49,11 @@ test('caller discovers the archive, verifies it and checks real files from an is
   const extra=revision(1,approved);
   assert.equal(extra.after.status,'PASS');
   assert.deepEqual(extra.otherChangedPaths,['/status']);
+  save('revised.json',{...repaired,'to/by':'Adieu {{name}}'});
+  const sameField=revision(1,approved);
+  assert.equal(sameField.after.status,'PASS');
+  assert.deepEqual(sameField.otherChangedPaths,[]);
+  assert.deepEqual(sameField.wordingChangedPaths,['/to~1by']);
   save('revised.json',original);
   assert.equal(revision(1,approved).after.status,'REVIEW');
   writeFileSync(join(cwd,ref),JSON.stringify(source)+'\n');

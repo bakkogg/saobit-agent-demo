@@ -53,6 +53,8 @@ function catalog(rows, side) {
   return products;
 }
 
+export const placeholderPattern = /\{\{\s*([A-Za-z_][\w.]*)\s*\}\}/g;
+
 function translations(input, side) {
   requireInput(object(input), side + ' must be a translation dictionary.');
   const rows = new Map();
@@ -69,7 +71,7 @@ function translations(input, side) {
       }
       requireInput(typeof value === 'string', side + ' requires a string or dictionary at ' + path);
       const tokens = [];
-      const rest = value.replace(/\{\{\s*([A-Za-z_][\w.]*)\s*\}\}/g, (_, name) => { tokens.push(name); return ''; });
+      const rest = value.replace(placeholderPattern, (_, name) => { tokens.push(name); return ''; });
       requireInput(!rest.includes('{{') && !rest.includes('}}'), side + ' contains unsupported interpolation at ' + path);
       rows.set(path,{label:parent ? path : key,tokens:tokens.sort(),blank:!value.trim()});
     }
