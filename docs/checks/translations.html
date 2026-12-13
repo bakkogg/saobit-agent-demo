@@ -2,8 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JSON translation placeholder checker for i18next-style locales · SAOBIT</title>
-<meta name="description" content="Compare source and translated JSON files locally before release. Detect missing keys, blank strings and mismatched {{name}} interpolation placeholders. Use the browser, Node.js CLI or a pull request check.">
+<title>Check translation placeholders and stale approvals after UI context changes · SAOBIT</title>
+<meta name="description" content="Check JSON translation placeholders or find stale wording approvals when a label moves to a new screen. The local CLI produces a JSON review receipt with affected keys and client terminology.">
 <link rel="alternate" type="application/json" href="../services.json" title="SAOBIT service catalog">
 <style>
 *{box-sizing:border-box}body{background:#f6f2e9;color:#211b30;font:1.05rem/1.6 system-ui,sans-serif;margin:0}
@@ -29,7 +29,7 @@ h2{margin:2.2rem 0 .6rem}pre{padding:1rem;background:#e8e1d9;border-radius:.5rem
 <pre><code>node saobit-release-check/scripts/check.mjs locale-revision en.json fr.original.json fr.revised.json --reference-sha256 APPROVED_HASH</code></pre>
 <p>The attachment lists which JSON paths changed and identifies all three files by hash. An edit outside the original reported findings stays in review even when the revised file passes the placeholder check.</p>
 <p>If a placeholder repair also changes the surrounding text, the receipt lists that field under <code>wordingChangedPaths</code> for a reviewer to read. The comparison includes punctuation and spaces.</p>
-<h2>Does the wording approval still apply?</h2>
+<h2 id="context">Check for stale translation approvals after a UI context change</h2>
 <p>Compare each label’s source, translation and screen context with the client’s pinned approval. A label moved from pricing to booking needs a new review even if its text is identical.</p>
 <pre><code>node saobit-release-check/scripts/check.mjs locale-context approved.json release.json --reference-sha256 APPROVED_HASH</code></pre>
 <p>The portable checker includes the input format and a worked example. The receipt names the affected key and the client’s approved term for the new context, when supplied.</p>

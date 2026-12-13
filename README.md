@@ -1,5 +1,9 @@
 # SAOBIT release checks
 
+## Check stale translation approvals after a UI context change
+
+Did a label move to another screen while its source and translation stayed the same? The local `locale-context` checker compares the release with a pinned client approval and writes a JSON review receipt. For example, German “Kostenlos” can be approved for “Free” on a price label while the booking screen calls for “Frei”. The receipt names the affected key, cites the client term for the new context and records the next review action. [Run the translation context check](https://bakkogg.github.io/saobit-agent-demo/checks/translations.html#context).
+
 ## Check JSON translation files before shipping
 
 Compare an approved source locale with a translated JSON file. The checker flags missing keys, blank strings and mismatched i18next-style `{{name}}` placeholders. Both files stay local. The JSON receipt includes the paths that need review. [Use the translation placeholder checker in your browser or with Node.js](https://bakkogg.github.io/saobit-agent-demo/checks/translations.html).
