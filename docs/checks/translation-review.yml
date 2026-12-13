@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   translations:
-    uses: bakkogg/saobit-agent-demo/.github/workflows/translation-review.yml@e7182b32f0432475ba2330871506445852f10d56
+    uses: bakkogg/saobit-agent-demo/.github/workflows/translation-review.yml@c64ae54213b7af5968fdf3043165d7a887e7f19e
     with:
       directory: locales
       source: en

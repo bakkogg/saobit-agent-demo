@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {collect,summary} from './collect-public-runs.mjs';
 
-const pin='e7182b32f0432475ba2330871506445852f10d56';
+const pin='c64ae54213b7af5968fdf3043165d7a887e7f19e';
 const url=(id,repo='vendor/site')=>'https://github.com/'+repo+'/actions/runs/'+id;
 const form=(a,b='_No response_')=>'### Public run\n\n'+a+'\n\n### Second public run (optional)\n\n'+b;
 const issue=(number,body)=>({number,title:'[Translation run] test',body});
